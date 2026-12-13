@@ -57,3 +57,20 @@ the PATH. The deb and rpm packages recommend it, which `apt` and `dnf`
 install along by default; the Arch package lists it as optional
 dependency (`sudo pacman -S lilypond`). On macOS and Windows install it
 from <https://lilypond.org/download.html>, on Nix add `pkgs.lilypond`.
+
+## In the browser
+
+<https://slaxor.github.io/stich/> runs the version of the latest
+release. Its files stay in the browser (local storage, a few MB) under
+`/home`:
+
+- **in:** the upload field above the window, or drop `.ly` files on the page
+- **out:** Save also downloads the file
+
+LilyPond does not run in a browser, so Print and Export PDF only say
+so: engrave the downloaded `.ly` with `lilypond`. The browser keeps
+some keys for itself (Ctrl-W, Ctrl-T, Ctrl-N).
+
+Build it locally with `just web` (in `nix develop`) and serve `target/web`
+with any static web server, e.g. `python3 -m http.server --directory
+target/web`.

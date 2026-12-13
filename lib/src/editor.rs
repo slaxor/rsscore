@@ -6,6 +6,8 @@ mod commands;
 mod entry;
 mod files;
 mod help;
+#[cfg_attr(target_arch = "wasm32", path = "editor/lilypond_web.rs")]
+mod lilypond;
 mod prompt;
 
 use std::cell::{Ref, RefCell};

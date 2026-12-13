@@ -24,7 +24,7 @@ pub struct Document {
 impl Document {
     /// Reads a LilyPond file.
     pub fn open(path: PathBuf) -> io::Result<Document> {
-        let text = std::fs::read_to_string(&path)?;
+        let text = wimp::store::read_to_string(&path)?;
         let score = lily::read(&text).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
         Ok(Document {
             score,
@@ -80,7 +80,7 @@ impl Document {
             .path
             .clone()
             .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "no file name"))?;
-        std::fs::write(&path, lily::write(&self.score))?;
+        wimp::store::write(&path, lily::write(&self.score))?;
         self.saved = self.version;
         Ok(path)
     }

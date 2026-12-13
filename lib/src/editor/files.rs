@@ -1,17 +1,13 @@
 //! Files: opening and saving LilyPond files through wimp's file picker,
-//! and engraving with LilyPond for PDF files and printing. LilyPond runs
-//! on a copy of the score in a temporary file, so what is printed is
-//! what is shown, saved or not.
+//! and choosing where an engraved PDF goes.
 
-use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::path::PathBuf;
 
 use wimp::canvas::{Canvas, Rect};
 use wimp::filepicker::{FilePicker, PickEvent};
 use wimp::input::Input;
 
 use super::{Action, Editor};
-use crate::lily;
 
 /// What the chosen file is for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -77,43 +73,11 @@ impl Editor {
 
     pub(super) fn save(&mut self) -> Action {
         match self.doc.save() {
-            Ok(path) => self.say(format!("Saved {}", path.display())),
+            Ok(path) => match wimp::store::download(&path) {
+                Ok(()) => self.say(format!("Saved {}", path.display())),
+                Err(e) => self.say(format!("Saved {}, not downloaded: {e}", path.display())),
+            },
             Err(e) => self.say(format!("Not saved: {e}")),
-        }
-    }
-
-    /// Has LilyPond engrave the score into the PDF file `pdf`.
-    fn engrave(&self, pdf: &Path) -> Result<(), String> {
-        let source = temp_path("ly");
-        std::fs::write(&source, lily::write(&self.doc.score))
-            .map_err(|e| format!("{}: {e}", source.display()))?;
-        let lilypond = self.config.settings.borrow().lilypond.clone();
-        let result = run(
-            &lilypond,
-            &[&format!("--output={}", pdf.with_extension("").display())],
-            &source,
-        );
-        if let Err(e) = std::fs::remove_file(&source) {
-            eprintln!("stich: {}: {e}", source.display());
-        }
-        result
-    }
-
-    /// Engraves the score and hands the PDF to the print command.
-    pub(super) fn print(&mut self) -> Action {
-        let pdf = temp_path("pdf");
-        let printed = self.engrave(&pdf).and_then(|()| {
-            let print = self.config.settings.borrow().print.clone();
-            run(&print, &[], &pdf)
-        });
-        if pdf.exists()
-            && let Err(e) = std::fs::remove_file(&pdf)
-        {
-            eprintln!("stich: {}: {e}", pdf.display());
-        }
-        match printed {
-            Ok(()) => self.say("Printed"),
-            Err(e) => self.say(e),
         }
     }
 
@@ -123,34 +87,6 @@ impl Editor {
             picker.draw(canvas, bounds, &self.config.font);
         }
     }
-}
-
-/// A file for this process in the temporary directory.
-fn temp_path(extension: &str) -> PathBuf {
-    std::env::temp_dir().join(format!("stich-{}.{extension}", std::process::id()))
-}
-
-/// Runs `command` (words split at spaces) with `args` and `file`; on
-/// failure the last line it wrote to stderr.
-fn run(command: &str, args: &[&str], file: &Path) -> Result<(), String> {
-    let mut words = command.split_whitespace();
-    let program = words.next().ok_or("No command in the settings")?;
-    let out = Command::new(program)
-        .args(words)
-        .args(args)
-        .arg(file)
-        .output()
-        .map_err(|e| format!("{program}: {e}"))?;
-    if out.status.success() {
-        return Ok(());
-    }
-    let err = String::from_utf8_lossy(&out.stderr);
-    let last = err
-        .lines()
-        .rev()
-        .find(|l| !l.trim().is_empty())
-        .unwrap_or("failed");
-    Err(format!("{program}: {last}"))
 }
 
 #[cfg(test)]
@@ -181,25 +117,5 @@ mod tests {
         std::fs::remove_file(&path).expect("cleanup");
         assert_eq!(opened, Action::Open(path));
         assert!(text.contains("c''4 e''4 g''4"), "{text}");
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn engraving_failures_name_the_program() {
-        let cases = [
-            ("true", Ok(())),
-            ("stich-no-such-lilypond", Err("stich-no-such-lilypond: ")),
-            ("false", Err("false: failed")),
-        ];
-        for (command, want) in cases {
-            let ed = test_editor();
-            ed.config.settings.borrow_mut().lilypond = command.into();
-            let got = ed.engrave(&temp_path("test.pdf"));
-            match (got, want) {
-                (Ok(()), Ok(())) => {}
-                (Err(e), Err(start)) => assert!(e.starts_with(start), "{command}: {e}"),
-                (got, want) => panic!("{command}: {got:?}, wanted {want:?}"),
-            }
-        }
     }
 }
