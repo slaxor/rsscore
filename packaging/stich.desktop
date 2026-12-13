@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=stich
+GenericName=Music notation
+Comment=Music notation the RISC OS way, written in LilyPond
+Exec=stich %F
+Terminal=false
+Categories=AudioVideo;Audio;
+MimeType=text/x-lilypond;

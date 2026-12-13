@@ -1746,7 +1746,7 @@ dependencies = [
 [[package]]
 name = "wimp"
 version = "0.1.0"
-source = "git+https://github.com/slaxor/wimp#c87e71149ce4bdd158002be61a6ea7181f7af8a9"
+source = "git+https://github.com/slaxor/wimp#7d80a6b32a0444f2883bafd9c51eca401ce59070"
 dependencies = [
  "arboard",
  "softbuffer",

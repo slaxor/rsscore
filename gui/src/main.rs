@@ -1,4 +1,5 @@
 //! stich: windows for scores, one [`Editor`] each.
+#![cfg_attr(windows, windows_subsystem = "windows")]
 
 use std::error::Error;
 use std::path::PathBuf;
