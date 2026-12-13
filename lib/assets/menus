@@ -1,0 +1,102 @@
+| stich default menus, in the syntax of Zap's Menus source files.
+| Only commands stich implements appear here; a test keeps it that way.
+| Override with ~/.config/stich/menus
+
+.Stich.Window "Stich"
+	"Misc"		> .Misc
+	"Save"		SAVE > .Save
+	"Score"		> .Score
+	"Create"		> .Create
+	"Note"		> .Note
+	"Zoom"		> .Zoom
+	-
+	"Undo"		UNDO
+	"Redo"		REDO
+
+.Misc "Misc"
+	"Open..."		OPEN
+	"New score"		NEWFILE
+	"Print"		PRINT
+	-
+	"Close"		CLOSEWINDOW
+
+.Save "Save"
+	"Save"		QUICKSAVE
+	"Save as..."		SAVE
+	"Export PDF..."		EXPORTPDF
+
+.Score "Score"
+	"Title..."		TITLE
+	"Composer..."		COMPOSER
+	-
+	"Add staff"		> .Score.Add
+	"Delete staff"		STAFFDELETE
+	"Staff name..."		STAFFNAME
+	"Piano brace"		PIANO
+
+.Score.Add "Add staff"
+	"Treble"		STAFFADD "treble"
+	"Bass"		STAFFADD "bass"
+	"Alto"		STAFFADD "alto"
+	"Tenor"		STAFFADD "tenor"
+
+.Create "Create"
+	"Clef"		> .Create.Clef
+	"Key signature"		KEY > .Create.Key
+	"Time signature"		TIME > .Create.Time
+
+.Create.Clef "Clef"
+	"Treble"		CLEF "treble"
+	"Bass"		CLEF "bass"
+	"Alto"		CLEF "alto"
+	"Tenor"		CLEF "tenor"
+
+.Create.Key "Key"
+	"C major / A minor"		KEY "c major"
+	"G major / E minor"		KEY "g major"
+	"D major / B minor"		KEY "d major"
+	"A major / F# minor"		KEY "a major"
+	"E major / C# minor"		KEY "e major"
+	"F major / D minor"		KEY "f major"
+	"Bb major / G minor"		KEY "bes major"
+	"Eb major / C minor"		KEY "ees major"
+	"Ab major / F minor"		KEY "aes major"
+	-
+	"Other..."		KEY
+
+.Create.Time "Time"
+	"4/4"		TIME "4/4"
+	"3/4"		TIME "3/4"
+	"2/4"		TIME "2/4"
+	"6/8"		TIME "6/8"
+	"2/2"		TIME "2/2"
+	"3/8"		TIME "3/8"
+	-
+	"Other..."		TIME
+
+.Note "Note"
+	"Whole"		DURATION 0
+	"Half"		DURATION 1
+	"Quarter"		DURATION 2
+	"Eighth"		DURATION 3
+	"16th"		DURATION 4
+	"32nd"		DURATION 5
+	"Dot"		DOT
+	-
+	"Rest"		REST
+	"Tie"		TIE
+	-
+	"Sharp"		SHARPEN
+	"Flat"		FLATTEN
+	"Natural"		NATURAL
+	-
+	"Step up"		PITCHUP
+	"Step down"		PITCHDOWN
+	"Octave up"		OCTAVEUP
+	"Octave down"		OCTAVEDOWN
+
+.Zoom "Zoom"
+	"Small"		ZOOM 6
+	"Normal"		ZOOM 8
+	"Large"		ZOOM 11
+	"Huge"		ZOOM 16

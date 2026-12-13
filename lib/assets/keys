@@ -1,0 +1,32 @@
+| stich default key bindings, Zap Keys file syntax:
+| [s][c]Key  COMMAND[:COMMAND...]   s = Shift, c = Ctrl
+| Override with ~/.config/stich/keys
+| Typing: a-g notes, Shift a-g adds to the chord, 0 rest, 1-6 values
+| (32nd to whole), 7 natural, 8 sharp, 9 flat, . dot, ~ tie.
+
+F3	SAVE
+cF3	QUICKSAVE
+cS	QUICKSAVE
+cO	OPEN
+cN	NEWFILE
+cP	PRINT
+cF2	CLOSEWINDOW
+cZ	UNDO
+cY	REDO
+Left	LEFT
+Right	RIGHT
+Home	HOME
+End	END
+sUp	STAFFUP
+sDown	STAFFDOWN
+Up	PITCHUP
+Down	PITCHDOWN
+cUp	OCTAVEUP
+cDown	OCTAVEDOWN
+Return	TIE
+Backspace	DELETEBACK
+Delete	DELETE
+PageUp	SCROLL "PageUp"
+PageDown	SCROLL "PageDown"
+cK	KEY
+cT	TIME
