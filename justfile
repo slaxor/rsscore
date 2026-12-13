@@ -43,3 +43,20 @@ check-ly:
       lilypond --loglevel=WARNING -o "${out}/${name}" "${out}/${name}.ly"
     done
     echo "engraved into ${out}"
+
+# Sets the version in Cargo.toml and Cargo.lock and refreshes outputHashes.json.
+bump version:
+    scripts/version.sh bump {{version}}
+
+# Bumps, commits, tags v<version>, pushes branch and tag; CI builds the packages.
+release version: lint test
+    scripts/version.sh release {{version}}
+
+# Refreshes outputHashes.json, the Nix hashes of the git dependencies in Cargo.lock.
+hashes:
+    scripts/version.sh hashes
+
+# Moves wimp to its newest commit.
+wimp:
+    cargo update --package wimp
+    scripts/version.sh hashes
