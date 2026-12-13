@@ -1337,7 +1337,7 @@ dependencies = [
 
 [[package]]
 name = "stich"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "tiny-skia",
  "ttf-parser",
@@ -1346,7 +1346,7 @@ dependencies = [
 
 [[package]]
 name = "stich-gui"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "stich",
  "wimp",
@@ -1745,8 +1745,8 @@ dependencies = [
 
 [[package]]
 name = "wimp"
-version = "0.1.1"
-source = "git+https://github.com/slaxor/wimp#d8e9000d89dd93ab2d1e16969071f23d9e208922"
+version = "0.1.3"
+source = "git+https://github.com/slaxor/wimp#5cb859174f30393f6ecee3db05b32231fea15a88"
 dependencies = [
  "arboard",
  "softbuffer",
