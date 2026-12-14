@@ -564,6 +564,10 @@ impl wimp::app::View for Editor {
     fn report(&mut self, message: String) {
         Editor::report(self, message);
     }
+
+    fn new_window(&mut self) -> Option<Editor> {
+        Some(Editor::new(Rc::clone(&self.config)))
+    }
 }
 
 #[cfg(test)]

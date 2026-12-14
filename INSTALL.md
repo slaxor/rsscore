@@ -7,21 +7,20 @@ Every release on <https://github.com/slaxor/stich/releases> carries:
 | Debian, Ubuntu | `stich_<version>_amd64.deb` (or `arm64`) | `sudo apt install ./stich_<version>_amd64.deb` |
 | Fedora, openSUSE | `stich-<version>-1.x86_64.rpm` (or `aarch64`) | `sudo dnf install ./stich-<version>-1.x86_64.rpm` |
 | Arch | `stich-<version>-1-x86_64.pkg.tar.zst` (or `aarch64`) | `sudo pacman -U ./stich-<version>-1-x86_64.pkg.tar.zst` |
-| macOS 11+ | `stich-<version>-macos.dmg` (Intel and Apple silicon) | open it, drag stich to Applications |
 | Windows | `stich-<version>-windows-x64-setup.exe` | run it |
 | anything else | `stich-v<version>-<target>.tar.gz` / `.zip` | unpack, run `stich` |
 
 `SHA256SUMS` lists the checksums: `sha256sum --check --ignore-missing SHA256SUMS`.
 
-The macOS app is not notarised. The first time, open it with right-click,
-Open, or clear the quarantine flag:
+The Windows installer is not signed, so SmartScreen asks once ("More
+info", "Run anyway").
+
+There is no ready-made macOS build. With Rust installed
+(<https://rustup.rs>):
 
 ```sh
-xattr -dr com.apple.quarantine /Applications/stich.app
+cargo install --locked --git https://github.com/slaxor/stich stich-gui
 ```
-
-The Windows installer is not signed either, so SmartScreen asks once
-("More info", "Run anyway").
 
 ## Nix
 

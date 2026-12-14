@@ -1,8 +1,6 @@
 //! Commands, named as in keys and menus files. Each has help text for
 //! menus and `--help`, and a handler.
 
-use std::rc::Rc;
-
 use wimp::command::Call;
 use wimp::popups::MenuHost;
 
@@ -41,7 +39,7 @@ pub static COMMANDS: &[Command] = &[
         ed.pick(Purpose::Open)
     }),
     cmd("NEWFILE", "Open a window on a new score", |ed, _| {
-        Action::Open(Box::new(Editor::new(Rc::clone(&ed.config))))
+        wimp::app::View::new_window(ed).map_or(Action::None, |e| Action::Open(Box::new(e)))
     }),
     cmd(
         "CLOSEWINDOW",

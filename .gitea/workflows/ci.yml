@@ -7,9 +7,7 @@
 # release has (Linux and Windows cross-built) plus the web page, and
 # scripts/gitea-release.sh puts it on the Gitea release. The web page
 # also goes to Gitea's registry as <server>/<owner>/stich-web, built
-# by wimp's image/push.sh from the wimp revision in Cargo.lock. A self-hosted
-# runner labelled "macos" adds the macOS app once the repository
-# variable MACOS_RUNNER is "true"; macOS can't be cross-built.
+# by wimp's image/push.sh from the wimp revision in Cargo.lock.
 
 name: ci
 
@@ -66,59 +64,3 @@ jobs:
           crane auth login "${registry}" --username "${GITHUB_ACTOR}" --password-stdin <<< "${RELEASE_TOKEN}"
           bash "$(dirname "${wimp}")/image/push.sh" target/web "${registry}/${GITHUB_REPOSITORY}-web" \
             "${GITHUB_REF_NAME#v}" "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
-
-  macos:
-    if: startsWith(github.ref, 'refs/tags/v') && vars.MACOS_RUNNER == 'true'
-    needs: release
-    runs-on: macos
-    defaults:
-      run:
-        shell: bash
-    env:
-      CRASH_REPORTS_ENDPOINT: ${{ vars.CRASH_REPORTS_ENDPOINT }}
-      CRASH_REPORTS_BUCKET: ${{ vars.CRASH_REPORTS_BUCKET }}
-      CRASH_REPORTS_KEY_ID: ${{ vars.CRASH_REPORTS_KEY_ID }}
-      CRASH_REPORTS_SECRET: ${{ secrets.CRASH_REPORTS_SECRET }}
-      RELEASE_TOKEN: ${{ github.token }}
-      APP: stich
-      DESCRIPTION: Music notation the RISC OS way, written in LilyPond
-      DOCS: README.md LICENSE LICENSE.spleen LICENSE.stich-music
-    steps:
-      - uses: actions/checkout@v4
-      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
-      - run: |
-          for target in aarch64-apple-darwin x86_64-apple-darwin; do
-            cargo build --release --locked --target "${target}" --package stich-gui
-          done
-      - name: dmg
-        run: |
-          version="${GITHUB_REF_NAME#v}"
-          contents="dmg/${APP}.app/Contents"
-          rm -rf dmg dist
-          mkdir -p "${contents}/MacOS" dist
-          lipo -create -output "${contents}/MacOS/${APP}" \
-            "target/aarch64-apple-darwin/release/${APP}" "target/x86_64-apple-darwin/release/${APP}"
-          cat > "${contents}/Info.plist" <<PLIST
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>CFBundleName</key><string>${APP}</string>
-            <key>CFBundleDisplayName</key><string>${APP}</string>
-            <key>CFBundleExecutable</key><string>${APP}</string>
-            <key>CFBundleIdentifier</key><string>de.m11s.${APP}</string>
-            <key>CFBundlePackageType</key><string>APPL</string>
-            <key>CFBundleShortVersionString</key><string>${version}</string>
-            <key>CFBundleVersion</key><string>${version}</string>
-            <key>CFBundleGetInfoString</key><string>${DESCRIPTION}</string>
-            <key>LSMinimumSystemVersion</key><string>11.0</string>
-            <key>NSHighResolutionCapable</key><true/>
-          </dict>
-          </plist>
-          PLIST
-          read -ra doc_files <<< "${DOCS}"
-          cp "${doc_files[@]}" dmg/
-          ln -s /Applications dmg/Applications
-          codesign --force --deep --sign - "dmg/${APP}.app"
-          hdiutil create -volname "${APP}" -srcfolder dmg -ov -format UDZO "dist/${APP}-${version}-macos.dmg"
-      - run: scripts/gitea-release.sh "${GITHUB_REF_NAME}" dist/*
