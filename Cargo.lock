@@ -1989,8 +1989,8 @@ dependencies = [
 
 [[package]]
 name = "wimp"
-version = "0.1.9"
-source = "git+https://github.com/slaxor/wimp#0b9694ee093895e3d28d1e000844e2302a14d6cb"
+version = "0.1.10"
+source = "git+https://github.com/slaxor/wimp#c17e3e3830755e7dc573479dbf4a4282f684d07e"
 dependencies = [
  "arboard",
  "hmac",
