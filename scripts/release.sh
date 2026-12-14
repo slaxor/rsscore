@@ -20,7 +20,7 @@ description="Music notation the RISC OS way, written in LilyPond"
 section=sound
 maintainer="slaxor <slaxor@users.noreply.github.com>"
 homepage="https://git.int.m11s.de/slaxor/stich"
-docs=(README.md LICENSE LICENSE.spleen LICENSE.stich-music)
+docs=(README.md LICENSE.spleen LICENSE.stich-music)
 recommends=(lilypond)
 glibc=2.39
 linux_targets=(x86_64-unknown-linux-gnu:amd64 aarch64-unknown-linux-gnu:arm64)
@@ -100,7 +100,7 @@ nfpm_config() {
 
 linux_packages() {
   local version="$1" pair format
-  nfpm_config > target/nfpm.yaml
+  nfpm_config >target/nfpm.yaml
   mkdir -p staged
   for pair in "${linux_targets[@]}"; do
     cp "$(binary "${pair%%:*}")" "staged/${app}"
@@ -117,7 +117,7 @@ windows_installer() {
   rm -rf "${stage}"
   mkdir -p "${stage}"
   cp "$(binary "${windows_target}")" "${docs[@]}" "${stage}/"
-  cat > target/installer.nsi <<'EOF'
+  cat >target/installer.nsi <<'EOF'
 Unicode true
 Name "${APP} ${VERSION}"
 OutFile "${OUT}/${APP}-${VERSION}-windows-x64-setup.exe"
@@ -169,7 +169,7 @@ main() {
   linux_packages "${version}"
   windows_installer "${version}"
   web_page "${version}"
-  (cd "${out}" && sha256sum -- * > SHA256SUMS)
+  (cd "${out}" && sha256sum -- * >SHA256SUMS)
   ls -l "${out}"
 }
 
