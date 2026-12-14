@@ -3,3 +3,4 @@ result
 result-*
 .envrc
 .direnv
+/dist

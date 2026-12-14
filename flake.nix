@@ -16,7 +16,11 @@
           "rust-src"
           "rust-analyzer"
         ];
-        targets = [ "wasm32-unknown-unknown" ];
+        targets = [
+          "wasm32-unknown-unknown"
+          "aarch64-unknown-linux-gnu"
+          "x86_64-pc-windows-gnu"
+        ];
       };
       runtimeLibs = with pkgs; [
         wayland
@@ -28,6 +32,17 @@
       ];
       runtimePath = pkgs.lib.makeLibraryPath runtimeLibs;
       cargoToml = builtins.fromTOML (builtins.readFile ./Cargo.toml);
+      devShell = pkgs.mkShell {
+        packages = [
+          rust
+          pkgs.just
+          pkgs.jq
+          pkgs.cargo-nextest
+          pkgs.lilypond
+          pkgs.python3Packages.fonttools
+        ];
+        LD_LIBRARY_PATH = runtimePath;
+      };
     in
     {
       packages.x86_64-linux.default = pkgs.rustPlatform.buildRustPackage {
@@ -45,16 +60,20 @@
           install -Dm644 packaging/stich.desktop -t "$out/share/applications"
         '';
       };
-      devShells.x86_64-linux.default = pkgs.mkShell {
-        packages = [
-          rust
-          pkgs.just
-          pkgs.jq
-          pkgs.cargo-nextest
-          pkgs.lilypond
-          pkgs.python3Packages.fonttools
-        ];
-        LD_LIBRARY_PATH = runtimePath;
+      devShells.x86_64-linux = {
+        default = devShell;
+        # What scripts/release.sh needs on top: cross builds and packaging.
+        ci = pkgs.mkShell {
+          inputsFrom = [ devShell ];
+          packages = with pkgs; [
+            cargo-zigbuild
+            zig
+            nfpm
+            nsis
+            zip
+            curl
+          ];
+        };
       };
     };
 }
