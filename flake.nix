@@ -85,6 +85,7 @@
             pkgs.nsis
             pkgs.zip
             pkgs.curl
+            pkgs.crane
           ];
         };
       };

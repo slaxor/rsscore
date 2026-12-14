@@ -5,7 +5,9 @@
 # steps run in this repository's dev shells, so the runner needs nix in
 # its hostPackages. On a tag, scripts/release.sh makes what the GitHub
 # release has (Linux and Windows cross-built) plus the web page, and
-# scripts/gitea-release.sh puts it on the Gitea release. A self-hosted
+# scripts/gitea-release.sh puts it on the Gitea release. The web page
+# also goes to Gitea's registry as <server>/<owner>/stich-web, built
+# by wimp's image/push.sh from the wimp revision in Cargo.lock. A self-hosted
 # runner labelled "macos" adds the macOS app once the repository
 # variable MACOS_RUNNER is "true"; macOS can't be cross-built.
 
@@ -56,6 +58,14 @@ jobs:
       - uses: actions/checkout@v4
       - run: scripts/release.sh "${GITHUB_REF_NAME}"
       - run: scripts/gitea-release.sh "${GITHUB_REF_NAME}" dist/*
+      - name: image
+        run: |
+          registry="${GITHUB_SERVER_URL#https://}"
+          wimp="$(cargo metadata --format-version 1 --locked \
+            | jq -r '.packages[] | select(.name == "wimp") | .manifest_path')"
+          crane auth login "${registry}" --username "${GITHUB_ACTOR}" --password-stdin <<< "${RELEASE_TOKEN}"
+          bash "$(dirname "${wimp}")/image/push.sh" target/web "${registry}/${GITHUB_REPOSITORY}-web" \
+            "${GITHUB_REF_NAME#v}" "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
 
   macos:
     if: startsWith(github.ref, 'refs/tags/v') && vars.MACOS_RUNNER == 'true'
