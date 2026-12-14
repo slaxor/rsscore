@@ -61,7 +61,7 @@ impl Editor {
 
     fn picked(&mut self, purpose: Purpose, path: PathBuf) -> Action {
         match purpose {
-            Purpose::Open => Action::Open(path),
+            Purpose::Open => self.open_window(path),
             Purpose::Save => {
                 self.doc.path = Some(path);
                 self.save()
@@ -121,7 +121,10 @@ mod tests {
         let opened = ed.handle(Input::Key(Stroke::plain(Key::Return)));
         let text = std::fs::read_to_string(&path).expect("saved");
         std::fs::remove_file(&path).expect("cleanup");
-        assert_eq!(opened, Action::Open(path));
+        match opened {
+            Action::Open(window) => assert_eq!(window.title(), path.display().to_string()),
+            other => panic!("a new window, not {other:?}"),
+        }
         assert!(text.contains("c''4 e''4 g''4"), "{text}");
     }
 }

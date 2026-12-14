@@ -1,6 +1,8 @@
 //! Commands, named as in keys and menus files. Each has help text for
 //! menus and `--help`, and a handler.
 
+use std::rc::Rc;
+
 use wimp::command::Call;
 use wimp::popups::MenuHost;
 
@@ -38,8 +40,8 @@ pub static COMMANDS: &[Command] = &[
     cmd("OPEN", "Open a LilyPond file in a new window", |ed, _| {
         ed.pick(Purpose::Open)
     }),
-    cmd("NEWFILE", "Open a window on a new score", |_, _| {
-        Action::NewFile
+    cmd("NEWFILE", "Open a window on a new score", |ed, _| {
+        Action::Open(Box::new(Editor::new(Rc::clone(&ed.config))))
     }),
     cmd(
         "CLOSEWINDOW",
@@ -369,9 +371,8 @@ mod tests {
         for name in config.menus.names() {
             let def = config.menus.get(name).expect("a listed menu");
             for entry in &def.entries {
-                if let Some(command) = &entry.command {
-                    let calls = wimp::command::parse(command).expect("valid command");
-                    assert!(ed.known(&calls), "{name}: {command}");
+                if let Some(calls) = &entry.command {
+                    assert!(ed.known(calls), "{name}: {}", wimp::command::render(calls));
                 }
                 if let Some(Submenu::Menu(sub)) = &entry.submenu {
                     assert!(config.menus.get(sub).is_some(), "{name}: {sub}");

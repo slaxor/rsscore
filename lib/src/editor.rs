@@ -41,34 +41,8 @@ const DEFAULT_ZOOM: f64 = 8.0;
 const ARROW_PX: i32 = 32;
 const WHEEL_PX: i32 = 48;
 
-/// What the front end has to do after an input was handled.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Action {
-    None,
-    Redraw,
-    Close,
-    ToggleSize,
-    Move,
-    ResizeDrag,
-    /// Send this window behind the others (the back icon).
-    Back,
-    /// Open a window for this file.
-    Open(PathBuf),
-    /// Open a window on a new score.
-    NewFile,
-}
-
-impl Action {
-    /// Keeps the more significant of two actions: anything the front end
-    /// must do beats a redraw, which beats nothing.
-    fn and(self, next: Action) -> Action {
-        match (self, next) {
-            (a, Action::None) => a,
-            (Action::None | Action::Redraw, b) => b,
-            (a, _) => a,
-        }
-    }
-}
+/// What the windows have to do after an input was handled.
+pub type Action = wimp::app::Action<Editor>;
 
 /// Where typing goes: before event `event` of staff `staff`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -117,6 +91,18 @@ impl Editor {
     /// A window on the LilyPond file at `path`.
     pub fn open(path: PathBuf, config: Rc<Config>) -> io::Result<Editor> {
         Ok(Editor::with_document(Document::open(path)?, config))
+    }
+
+    /// Another window: on the score at `path`, or this one saying why it
+    /// cannot be opened.
+    fn open_window(&mut self, path: PathBuf) -> Action {
+        match Editor::open(path.clone(), Rc::clone(&self.config)) {
+            Ok(editor) => Action::Open(Box::new(editor)),
+            Err(e) => {
+                self.report(format!("{}: {e}", path.display()));
+                Action::Redraw
+            }
+        }
     }
 
     fn with_document(doc: Document, config: Rc<Config>) -> Editor {
@@ -559,6 +545,25 @@ fn typed(ed: &mut Editor, s: &str) {
     s.chars().for_each(|c| {
         ed.handle(Input::Char(c));
     });
+}
+
+/// The editor as one of the windows [`wimp::frontend::run`] shows.
+impl wimp::app::View for Editor {
+    fn handle(&mut self, input: Input) -> Action {
+        Editor::handle(self, input)
+    }
+
+    fn draw(&self, canvas: &mut Canvas) {
+        Editor::draw(self, canvas);
+    }
+
+    fn title(&self) -> String {
+        Editor::title(self)
+    }
+
+    fn report(&mut self, message: String) {
+        Editor::report(self, message);
+    }
 }
 
 #[cfg(test)]
