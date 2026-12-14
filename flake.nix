@@ -32,6 +32,19 @@
       ];
       runtimePath = pkgs.lib.makeLibraryPath runtimeLibs;
       cargoToml = builtins.fromTOML (builtins.readFile ./Cargo.toml);
+      # nixos-25.11 has cargo-zigbuild 0.20, which hands rustc's
+      # -Wl,--fix-cortex-a53-843419 to zig for aarch64; zig rejects it.
+      # 0.25 filters it out.
+      cargo-zigbuild = pkgs.rustPlatform.buildRustPackage rec {
+        pname = "cargo-zigbuild";
+        version = "0.25.0";
+        src = pkgs.fetchCrate {
+          inherit pname version;
+          hash = "sha256-n26dPLcUD653Z5gbGYNxCHuQe/5HiFx3uTpJ08iXn1M=";
+        };
+        cargoLock.lockFile = "${src}/Cargo.lock";
+        doCheck = false;
+      };
       devShell = pkgs.mkShell {
         packages = [
           rust
@@ -65,13 +78,13 @@
         # What scripts/release.sh needs on top: cross builds and packaging.
         ci = pkgs.mkShell {
           inputsFrom = [ devShell ];
-          packages = with pkgs; [
+          packages = [
             cargo-zigbuild
-            zig
-            nfpm
-            nsis
-            zip
-            curl
+            pkgs.zig
+            pkgs.nfpm
+            pkgs.nsis
+            pkgs.zip
+            pkgs.curl
           ];
         };
       };
