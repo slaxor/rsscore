@@ -59,6 +59,9 @@ jobs:
       - name: image
         run: |
           registry="${GITHUB_SERVER_URL#https://}"
+          DOCKER_CONFIG="$(mktemp -d)"
+          export DOCKER_CONFIG
+          trap 'rm -rf "${DOCKER_CONFIG}"' EXIT
           wimp="$(cargo metadata --format-version 1 --locked \
             | jq -r '.packages[] | select(.name == "wimp") | .manifest_path')"
           crane auth login "${registry}" --username "${GITHUB_ACTOR}" --password-stdin <<< "${RELEASE_TOKEN}"
