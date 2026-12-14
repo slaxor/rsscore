@@ -15,6 +15,8 @@ pub(super) enum Purpose {
     Save,
     Open,
     ExportPdf,
+    /// Save, then close the window: the answer to the closing box.
+    SaveAndClose,
 }
 
 impl Editor {
@@ -23,7 +25,7 @@ impl Editor {
         let current = self.doc.path.clone();
         let picker = match purpose {
             Purpose::Open => FilePicker::open(current.as_deref()),
-            Purpose::Save => {
+            Purpose::Save | Purpose::SaveAndClose => {
                 let path = current.unwrap_or_else(|| PathBuf::from("Untitled.ly"));
                 FilePicker::save(Some(&path))
             }
@@ -63,6 +65,10 @@ impl Editor {
             Purpose::Save => {
                 self.doc.path = Some(path);
                 self.save()
+            }
+            Purpose::SaveAndClose => {
+                self.doc.path = Some(path);
+                self.save_and_close()
             }
             Purpose::ExportPdf => match self.engrave(&path) {
                 Ok(()) => self.say(format!("Engraved {}", path.display())),

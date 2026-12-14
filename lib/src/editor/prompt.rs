@@ -1,6 +1,8 @@
-//! The status line as a prompt: keys, time signatures, names, and the
-//! question before discarding changes.
+//! The status line as a prompt: keys, time signatures and names, typed
+//! into a text field after the question.
 
+use wimp::canvas::Rect;
+use wimp::field::TextField;
 use wimp::keymap::{Key, Stroke};
 
 use super::{Action, Editor};
@@ -13,13 +15,12 @@ pub(super) enum Ask {
     /// A header field such as `title`.
     Field(&'static str),
     StaffName,
-    ConfirmClose,
 }
 
 /// A question in the status line and the answer typed so far.
 pub(super) struct Prompt {
     ask: Ask,
-    pub(super) text: String,
+    pub(super) text: TextField,
 }
 
 impl Prompt {
@@ -29,7 +30,6 @@ impl Prompt {
             Ask::Time => "Time signature (e.g. 3/4): ".into(),
             Ask::Field(name) => format!("{}{}: ", name[..1].to_uppercase(), &name[1..]),
             Ask::StaffName => "Staff name: ".into(),
-            Ask::ConfirmClose => "Score modified, discard changes? (y/n) ".into(),
         }
     }
 }
@@ -39,7 +39,7 @@ impl Editor {
         self.popups.close();
         self.prompt = Some(Prompt {
             ask,
-            text: initial.into(),
+            text: TextField::new(initial),
         });
         Action::Redraw
     }
@@ -48,15 +48,7 @@ impl Editor {
         let Some(prompt) = &mut self.prompt else {
             return Action::None;
         };
-        if prompt.ask == Ask::ConfirmClose {
-            self.prompt = None;
-            return if c.eq_ignore_ascii_case(&'y') {
-                Action::Close
-            } else {
-                Action::Redraw
-            };
-        }
-        prompt.text.push(c);
+        prompt.text.insert(c);
         Action::Redraw
     }
 
@@ -66,14 +58,29 @@ impl Editor {
         };
         match stroke.key {
             Key::Escape => self.prompt = None,
-            Key::Backspace => {
-                prompt.text.pop();
-            }
             Key::Return => {
                 let Prompt { ask, text } = self.prompt.take().expect("checked above");
-                return self.answer(ask, text.trim());
+                return self.answer(ask, text.text().trim());
             }
+            _ if prompt.text.key(stroke) => {}
             _ => return Action::None,
+        }
+        Action::Redraw
+    }
+
+    /// Where the prompt's text field is in the status line, when there
+    /// is a prompt.
+    pub(super) fn prompt_field(&self) -> Option<Rect> {
+        let prompt = self.prompt.as_ref()?;
+        let r = self.status_rect();
+        let x = r.x + 4 + self.config.font.str_width(&prompt.label());
+        Some(Rect::new(x, r.y + 1, (r.right() - x - 4).max(0), r.h - 1))
+    }
+
+    pub(super) fn prompt_click(&mut self, x: i32, field: Rect) -> Action {
+        let font = &self.config.font;
+        if let Some(prompt) = &mut self.prompt {
+            prompt.text.click(x, field, font);
         }
         Action::Redraw
     }
@@ -92,7 +99,6 @@ impl Editor {
             _ if text.is_empty() => Action::Redraw,
             Ask::Key => self.key_from(text),
             Ask::Time => self.time_from(text),
-            Ask::ConfirmClose => Action::Redraw,
         }
     }
 }
@@ -134,12 +140,13 @@ mod tests {
     }
 
     #[test]
-    fn closing_a_modified_score_asks() {
+    fn answers_are_edited_in_the_middle() {
         let mut ed = test_editor();
-        typed(&mut ed, "c");
-        assert_eq!(ed.handle(Input::CloseRequest), Action::Redraw);
-        assert_eq!(ed.handle(Input::Char('n')), Action::Redraw);
-        ed.handle(Input::CloseRequest);
-        assert_eq!(ed.handle(Input::Char('y')), Action::Close);
+        run_str(&mut ed, "TITLE");
+        typed(&mut ed, "Oe");
+        ed.handle(Input::Key(Stroke::plain(Key::Left)));
+        typed(&mut ed, "d");
+        enter(&mut ed);
+        assert_eq!(ed.doc.score.field("title"), "Ode");
     }
 }
