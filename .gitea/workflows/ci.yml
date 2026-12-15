@@ -64,6 +64,7 @@ jobs:
           trap 'rm -rf "${DOCKER_CONFIG}"' EXIT
           wimp="$(cargo metadata --format-version 1 --locked \
             | jq -r '.packages[] | select(.name == "wimp") | .manifest_path')"
-          crane auth login "${registry}" --username "${GITHUB_ACTOR}" --password-stdin <<< "${RELEASE_TOKEN}"
+          crane auth login "${registry}" --username "${GITHUB_REPOSITORY_OWNER:?}" \
+            --password-stdin <<< "${RELEASE_TOKEN}"
           bash "$(dirname "${wimp}")/image/push.sh" target/web "${registry}/${GITHUB_REPOSITORY}-web" \
             "${GITHUB_REF_NAME#v}" "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
