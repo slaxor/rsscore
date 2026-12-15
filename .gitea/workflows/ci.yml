@@ -57,6 +57,8 @@ jobs:
       - run: scripts/release.sh "${GITHUB_REF_NAME}"
       - run: scripts/gitea-release.sh "${GITHUB_REF_NAME}" dist/*
       - name: image
+        env:
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
         run: |
           registry="${GITHUB_SERVER_URL#https://}"
           DOCKER_CONFIG="$(mktemp -d)"
@@ -65,6 +67,6 @@ jobs:
           wimp="$(cargo metadata --format-version 1 --locked \
             | jq -r '.packages[] | select(.name == "wimp") | .manifest_path')"
           crane auth login "${registry}" --username "${GITHUB_REPOSITORY_OWNER:?}" \
-            --password-stdin <<< "${RELEASE_TOKEN}"
+            --password-stdin <<< "${REGISTRY_TOKEN:?a token with write:package as secret REGISTRY_TOKEN}"
           bash "$(dirname "${wimp}")/image/push.sh" target/web "${registry}/${GITHUB_REPOSITORY}-web" \
             "${GITHUB_REF_NAME#v}" "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"

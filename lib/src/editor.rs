@@ -585,6 +585,25 @@ impl wimp::app::View for Editor {
         Some(Editor::new(Rc::clone(&self.config)))
     }
 
+    /// The score changed elsewhere; the window keeps its file, zoom and
+    /// the caret, moved back if its staff or note is gone.
+    fn absorb(&mut self, snapshot: &[u8]) -> bool {
+        let Some(score) = snapshot::Document::parse(snapshot)
+            .and_then(|kept| lily::read(std::str::from_utf8(&kept.bytes).ok()?).ok())
+        else {
+            return false;
+        };
+        if lily::write(&score) == lily::write(&self.doc.score) {
+            return true;
+        }
+        self.doc.edit(|s| *s = score);
+        let staves = &self.doc.score.staves;
+        self.caret.staff = self.caret.staff.min(staves.len().saturating_sub(1));
+        let events = staves.get(self.caret.staff).map_or(0, |s| s.events.len());
+        self.caret.event = self.caret.event.min(events);
+        true
+    }
+
     /// The score as LilyPond, unsaved changes included.
     fn snapshot(&self) -> Option<Vec<u8>> {
         let kept = snapshot::Document {
@@ -618,6 +637,40 @@ mod tests {
             assert_eq!(back.title(), ed.title(), "{label}");
             assert_eq!(wimp::app::View::snapshot(&back), Some(kept), "{label}");
         }
+    }
+
+    #[test]
+    fn absorbing_takes_the_score_and_keeps_the_file() {
+        let theirs = |notes: &str| {
+            let mut ed = test_editor();
+            typed(&mut ed, notes);
+            wimp::app::View::snapshot(&ed).expect("a snapshot")
+        };
+        let cases = [
+            ("same", theirs("cde"), true, false, true),
+            ("longer", theirs("cdefg"), true, true, true),
+            ("shorter", theirs("c"), true, true, false),
+            ("garbage", b"-\n\\nonsense {".to_vec(), false, false, true),
+        ];
+        let mine = std::env::temp_dir().join(format!("stich-absorb-{}.ly", std::process::id()));
+        for (label, snapshot, absorbs, modifies, keeps_caret) in cases {
+            let mut ed = test_editor();
+            ed.doc.path = Some(mine.clone());
+            typed(&mut ed, "cde");
+            ed.doc.save().expect("saved");
+            let before = ed.caret.event;
+            assert_eq!(
+                wimp::app::View::absorb(&mut ed, &snapshot),
+                absorbs,
+                "{label}"
+            );
+            assert_eq!(ed.doc.modified(), modifies, "{label}");
+            let end = ed.doc.score.staves[0].events.len();
+            let caret = if keeps_caret { before } else { end };
+            assert_eq!(ed.caret.event, caret, "{label}");
+            assert_eq!(ed.doc.path.as_ref(), Some(&mine), "{label}");
+        }
+        std::fs::remove_file(&mine).expect("cleanup");
     }
 
     #[test]
