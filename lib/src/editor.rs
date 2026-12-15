@@ -24,10 +24,12 @@ use wimp::input::{Button, Input};
 use wimp::keymap::{Key, Stroke};
 use wimp::palette::{BLACK, DARK_BLUE, GREY1, GREY4};
 use wimp::popups::{MenuContext, MenuEvent, Popups};
+use wimp::snapshot;
 
 use crate::config::Config;
 use crate::document::Document;
 use crate::engrave::{self, Align, Layout, Mark};
+use crate::lily;
 use crate::music::Duration;
 use crate::render::{self, View};
 use closing::Closing;
@@ -93,10 +95,24 @@ impl Editor {
         Ok(Editor::with_document(Document::open(path)?, config))
     }
 
-    /// Another window: on the score at `path`, or this one saying why it
-    /// cannot be opened.
+    /// The window as [`wimp::app::View::snapshot`] kept it.
+    pub fn restore(bytes: &[u8], config: Rc<Config>) -> Option<Editor> {
+        let kept = snapshot::Document::parse(bytes)?;
+        let score = lily::read(std::str::from_utf8(&kept.bytes).ok()?).ok()?;
+        let doc = Document::kept(score, kept.path, kept.modified);
+        Some(Editor::with_document(doc, config))
+    }
+
+    /// Still as it opened: a file opened from here takes its place.
+    fn untouched(&self) -> bool {
+        self.doc.path.is_none() && !self.doc.modified()
+    }
+
+    /// The score at `path` in another window, or in this one while it is
+    /// untouched; else this one saying why it cannot be opened.
     fn open_window(&mut self, path: PathBuf) -> Action {
         match Editor::open(path.clone(), Rc::clone(&self.config)) {
+            Ok(editor) if self.untouched() => Action::Replace(Box::new(editor)),
             Ok(editor) => Action::Open(Box::new(editor)),
             Err(e) => {
                 self.report(format!("{}: {e}", path.display()));
@@ -568,11 +584,41 @@ impl wimp::app::View for Editor {
     fn new_window(&mut self) -> Option<Editor> {
         Some(Editor::new(Rc::clone(&self.config)))
     }
+
+    /// The score as LilyPond, unsaved changes included.
+    fn snapshot(&self) -> Option<Vec<u8>> {
+        let kept = snapshot::Document {
+            path: self.doc.path.clone(),
+            modified: self.doc.modified(),
+            bytes: lily::write(&self.doc.score).into_bytes(),
+        };
+        Some(kept.to_bytes())
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn snapshots_bring_windows_back() {
+        let cases = [
+            (None, ""),
+            (Some("/home/a.ly"), ""),
+            (None, "ceg"),
+            (Some("/home/b.ly"), "gab"),
+        ];
+        for (path, notes) in cases {
+            let mut ed = test_editor();
+            ed.doc.path = path.map(PathBuf::from);
+            typed(&mut ed, notes);
+            let kept = wimp::app::View::snapshot(&ed).expect("a snapshot");
+            let back = Editor::restore(&kept, Rc::clone(&ed.config)).expect("restored");
+            let label = format!("{path:?} {notes:?}");
+            assert_eq!(back.title(), ed.title(), "{label}");
+            assert_eq!(wimp::app::View::snapshot(&back), Some(kept), "{label}");
+        }
+    }
 
     #[test]
     fn a_new_score_draws_staff_lines_and_a_caret() {

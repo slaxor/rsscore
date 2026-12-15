@@ -116,15 +116,18 @@ mod tests {
         typed(&mut ed, &path.display().to_string());
         ed.handle(Input::Key(Stroke::plain(Key::Return)));
         assert!(path.is_file());
-        run_str(&mut ed, "OPEN");
-        typed(&mut ed, &path.display().to_string());
-        let opened = ed.handle(Input::Key(Stroke::plain(Key::Return)));
+        let mut fresh = test_editor();
+        for (ed, untouched) in [(&mut ed, false), (&mut fresh, true)] {
+            run_str(ed, "OPEN");
+            typed(ed, &path.display().to_string());
+            let window = match (untouched, ed.handle(Input::Key(Stroke::plain(Key::Return)))) {
+                (true, Action::Replace(window)) | (false, Action::Open(window)) => window,
+                (_, other) => panic!("untouched {untouched}: {other:?}"),
+            };
+            assert_eq!(window.title(), path.display().to_string());
+        }
         let text = std::fs::read_to_string(&path).expect("saved");
         std::fs::remove_file(&path).expect("cleanup");
-        match opened {
-            Action::Open(window) => assert_eq!(window.title(), path.display().to_string()),
-            other => panic!("a new window, not {other:?}"),
-        }
         assert!(text.contains("c''4 e''4 g''4"), "{text}");
     }
 }
