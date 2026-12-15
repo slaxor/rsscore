@@ -1,6 +1,6 @@
 # Installing stich
 
-Every release on <https://github.com/slaxor/stich/releases> carries:
+Every release on <https://git.int.m11s.de/slaxor/stich/releases> carries:
 
 | System | File | Install with |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ There is no ready-made macOS build. With Rust installed
 (<https://rustup.rs>):
 
 ```sh
-cargo install --locked --git https://github.com/slaxor/stich stich-gui
+cargo install --locked --git https://git.int.m11s.de/slaxor/stich stich-gui
 ```
 
 ## Nix
@@ -27,20 +27,20 @@ cargo install --locked --git https://github.com/slaxor/stich stich-gui
 Run it without installing:
 
 ```sh
-nix run github:slaxor/stich
+nix run git+https://git.int.m11s.de/slaxor/stich
 ```
 
 Install it into your profile:
 
 ```sh
-nix profile install github:slaxor/stich
+nix profile install git+https://git.int.m11s.de/slaxor/stich
 ```
 
 Or take it into a NixOS or Home Manager flake:
 
 ```nix
 {
-  inputs.stich.url = "github:slaxor/stich";
+  inputs.stich.url = "git+https://git.int.m11s.de/slaxor/stich";
 
   # NixOS
   environment.systemPackages = [ inputs.stich.packages.x86_64-linux.default ];
@@ -59,7 +59,7 @@ from <https://lilypond.org/download.html>, on Nix add `pkgs.lilypond`.
 
 ## In the browser
 
-<https://slaxor.github.io/stich/> runs the version of the latest
+<https://riscos.m11s.de/stich> runs the version of the latest
 release. Its files stay in the browser (local storage, a few MB) under
 `/home`:
 
