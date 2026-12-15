@@ -1,7 +1,7 @@
 # stich
 
 Music notation with the look of RISC OS, in the spirit of the notation
-programs of the Archimedes days, on the [wimp](https://github.com/slaxor/wimp)
+programs of the Archimedes days, on the [wimp](https://git.int.m11s.de/slaxor/wimp)
 toolkit shared with zap and drawplus. The name comes from *Notenstich*,
 German for music engraving.
 

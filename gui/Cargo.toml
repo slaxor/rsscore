@@ -11,4 +11,4 @@ path = "src/main.rs"
 [dependencies]
 stich = { version = "0.2.0", path = "../lib" }
 winit = { version = "0.30.13", default-features = false, features = ["wayland", "wayland-dlopen", "x11", "rwh_06"] }
-wimp = { git = "https://github.com/slaxor/wimp", version = "0.2.0", features = ["winit"] }
+wimp = { git = "https://git.int.m11s.de/slaxor/wimp", version = "0.2.0", features = ["winit"] }

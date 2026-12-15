@@ -3,9 +3,20 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
     rust-overlay.url = "github:oxalica/rust-overlay";
+    # Rust targets and CI tools shared by wimp's applications
+    wimp = {
+      url = "git+https://git.int.m11s.de/slaxor/wimp";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.rust-overlay.follows = "rust-overlay";
+    };
   };
   outputs =
-    { nixpkgs, rust-overlay, ... }:
+    {
+      nixpkgs,
+      rust-overlay,
+      wimp,
+      ...
+    }:
     let
       pkgs = import nixpkgs {
         system = "x86_64-linux";
@@ -16,11 +27,7 @@
           "rust-src"
           "rust-analyzer"
         ];
-        targets = [
-          "wasm32-unknown-unknown"
-          "aarch64-unknown-linux-gnu"
-          "x86_64-pc-windows-gnu"
-        ];
+        targets = wimp.lib.rustTargets;
       };
       runtimeLibs = with pkgs; [
         wayland
@@ -32,19 +39,6 @@
       ];
       runtimePath = pkgs.lib.makeLibraryPath runtimeLibs;
       cargoToml = builtins.fromTOML (builtins.readFile ./Cargo.toml);
-      # nixos-25.11 has cargo-zigbuild 0.20, which hands rustc's
-      # -Wl,--fix-cortex-a53-843419 to zig for aarch64; zig rejects it.
-      # 0.25 filters it out.
-      cargo-zigbuild = pkgs.rustPlatform.buildRustPackage rec {
-        pname = "cargo-zigbuild";
-        version = "0.25.0";
-        src = pkgs.fetchCrate {
-          inherit pname version;
-          hash = "sha256-n26dPLcUD653Z5gbGYNxCHuQe/5HiFx3uTpJ08iXn1M=";
-        };
-        cargoLock.lockFile = "${src}/Cargo.lock";
-        doCheck = false;
-      };
       devShell = pkgs.mkShell {
         packages = [
           rust
@@ -75,18 +69,10 @@
       };
       devShells.x86_64-linux = {
         default = devShell;
-        # What scripts/release.sh needs on top: cross builds and packaging.
+        # What the CI runs in: cross builds, packages, images.
         ci = pkgs.mkShell {
           inputsFrom = [ devShell ];
-          packages = [
-            cargo-zigbuild
-            pkgs.zig
-            pkgs.nfpm
-            pkgs.nsis
-            pkgs.zip
-            pkgs.curl
-            pkgs.crane
-          ];
+          packages = wimp.lib.ciPackages pkgs;
         };
       };
     };
