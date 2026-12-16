@@ -65,6 +65,7 @@
         '';
         postInstall = ''
           install -Dm644 packaging/stich.desktop -t "$out/share/applications"
+          install -Dm644 packaging/icon.svg "$out/share/icons/hicolor/scalable/apps/stich.svg"
         '';
       };
       devShells.x86_64-linux = {
