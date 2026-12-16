@@ -13,7 +13,7 @@ mod prompt;
 
 use std::cell::{Ref, RefCell};
 use std::io;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use tiny_skia::{Color, Pixmap};
@@ -585,6 +585,12 @@ impl wimp::app::View for Editor {
         Some(Editor::new(Rc::clone(&self.config)))
     }
 
+    /// A score another application hands over, a file manager's double
+    /// click: in this window while it is untouched, else in a new one.
+    fn open_file(&mut self, path: &Path) -> Action {
+        self.open_window(path.to_owned())
+    }
+
     /// The score changed elsewhere; the window keeps its file, zoom and
     /// the caret, moved back if its staff or note is gone.
     fn absorb(&mut self, snapshot: &[u8]) -> bool {
@@ -671,6 +677,24 @@ mod tests {
             assert_eq!(ed.doc.path.as_ref(), Some(&mine), "{label}");
         }
         std::fs::remove_file(&mine).expect("cleanup");
+    }
+
+    #[test]
+    fn scores_handed_over_take_untouched_windows() {
+        let path = std::env::temp_dir().join(format!("stich-handed-{}.ly", std::process::id()));
+        std::fs::write(&path, "{ c'4 }").expect("temp file");
+        for touched in [false, true] {
+            let mut ed = test_editor();
+            if touched {
+                typed(&mut ed, "c");
+            }
+            let window = match (touched, wimp::app::View::open_file(&mut ed, &path)) {
+                (false, Action::Replace(window)) | (true, Action::Open(window)) => window,
+                (_, other) => panic!("touched {touched}: {other:?}"),
+            };
+            assert_eq!(window.title(), path.display().to_string());
+        }
+        std::fs::remove_file(&path).expect("cleanup");
     }
 
     #[test]
