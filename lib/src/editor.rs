@@ -17,6 +17,7 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use tiny_skia::{Color, Pixmap};
+use wimp::about::InfoBox;
 use wimp::canvas::{Canvas, Rect};
 use wimp::filepicker::FilePicker;
 use wimp::furniture::{self, Extent, Furniture, Layout as Furn, Part};
@@ -79,6 +80,7 @@ pub struct Editor {
     popups: Popups,
     prompt: Option<Prompt>,
     closing: Option<Dialog<Closing>>,
+    info: InfoBox,
     picker: Option<(FilePicker, files::Purpose)>,
     message: Option<String>,
     focused: bool,
@@ -139,6 +141,7 @@ impl Editor {
             popups: Popups::default(),
             prompt: None,
             closing: None,
+            info: InfoBox::default(),
             picker: None,
             message: None,
             focused: true,
@@ -171,6 +174,10 @@ impl Editor {
 
     /// Handles one input event.
     pub fn handle(&mut self, input: Input) -> Action {
+        let bounds = Rect::new(0, 0, self.furniture.w, self.furniture.h);
+        if let Some(action) = self.info.handle(input, bounds, &self.config.font) {
+            return action;
+        }
         if !matches!(input, Input::Resize { .. } | Input::Focus(_))
             && let Some(action) = self
                 .closing_input(input)
@@ -448,6 +455,8 @@ impl Editor {
         self.popups.draw(canvas, &config.font);
         self.draw_picker(canvas);
         self.draw_closing(canvas);
+        let bounds = Rect::new(0, 0, self.furniture.w, self.furniture.h);
+        self.info.draw(canvas, bounds, &self.config.font);
     }
 
     fn draw_score(&self, canvas: &mut Canvas) {

@@ -14,6 +14,7 @@
 	"Redo"		REDO
 
 .Misc "Misc"
+	"Info"		INFO
 	"Open..."		OPEN
 	"New score"		NEWFILE
 	"Print"		PRINT

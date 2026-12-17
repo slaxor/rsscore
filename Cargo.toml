@@ -9,6 +9,8 @@ wimp = { git = "https://git.int.m11s.de/slaxor/wimp" }
 version = "0.2.2"
 edition = "2024"
 license = "own"
+authors = ["Sascha Teske"]
+homepage = "https://git.int.m11s.de/slaxor/stich"
 
 [profile.release]
 lto = true

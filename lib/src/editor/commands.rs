@@ -25,6 +25,15 @@ const fn cmd(name: &'static str, help: &'static str, run: Handler) -> Command {
 
 /// Every command stich knows.
 pub static COMMANDS: &[Command] = &[
+    cmd(
+        "INFO",
+        "Which stich this is: version, authors, license",
+        |ed, _| {
+            ed.popups.close();
+            ed.info.open(&ed.config.about);
+            Action::Redraw
+        },
+    ),
     cmd("SAVE", "Save under a name you can change", |ed, _| {
         ed.pick(Purpose::Save)
     }),
