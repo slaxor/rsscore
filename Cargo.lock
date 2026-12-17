@@ -1593,7 +1593,7 @@ dependencies = [
 
 [[package]]
 name = "stich"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "tiny-skia",
  "ttf-parser",
@@ -1602,7 +1602,7 @@ dependencies = [
 
 [[package]]
 name = "stich-gui"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "stich",
  "wimp",
