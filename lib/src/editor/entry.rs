@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Typing music, the way Sibelius takes it from the keypad: letters
 //! enter notes at the octave nearest to the note before (the first one
 //! nearest to the middle of the staff), Shift and a letter adds a note

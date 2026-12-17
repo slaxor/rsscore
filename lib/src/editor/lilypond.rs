@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Engraving with LilyPond, for PDF files and printing. LilyPond runs on
 //! a copy of the score in a temporary file, so what is printed is what
 //! is shown, saved or not.

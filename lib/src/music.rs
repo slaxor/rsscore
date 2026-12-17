@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! The music: a score of staves, each a sequence of notes, rests and
 //! changes of clef, key and time, in the terms LilyPond uses.
 

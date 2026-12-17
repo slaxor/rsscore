@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Settings kept between runs, in a small text file: one `name value`
 //! per line, `|` starts a comment.
 //!

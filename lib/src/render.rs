@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Drawing a laid out score into a pixmap with tiny-skia: glyphs, lines
 //! and ties. Text marks are left to the window, which has the toolkit
 //! font.

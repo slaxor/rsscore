@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Engraves a LilyPond file as stich shows it, into a PPM image.
 //! `cargo run -p stich --example engrave -- in.ly out.ppm [pixels]`
 

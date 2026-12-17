@@ -90,7 +90,8 @@ just roundtrip some.ly
 
 ## License
 
-(c) 2026 Sascha Teske
+GPL-3.0-only, see [LICENSE](./LICENSE); trademark term and notices in
+[NOTICE](./NOTICE). The bundled Spleen font is BSD-2, see
 [LICENSE.spleen](./LICENSE.spleen). The music font is a subset of
 [Bravura](https://github.com/steinbergmedia/bravura) by Steinberg, under
 the SIL Open Font License; Bravura being a Reserved Font Name, the subset

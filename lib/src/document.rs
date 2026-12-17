@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! A score being edited: where it is saved, whether it changed, and undo
 //! history as whole snapshots (scores are small).
 

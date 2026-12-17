@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! A window onto a score: furniture, the engraved music with a caret,
 //! and a status line. Turns [`Input`] into edits and [`Action`]s for the
 //! front end, and draws itself into a [`Canvas`].

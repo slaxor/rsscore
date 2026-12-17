@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! The status line as a prompt: keys, time signatures and names, typed
 //! into a text field after the question.
 

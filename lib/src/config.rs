@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Everything windows share: the toolkit font, key bindings, menus, the
 //! music font and the settings.
 

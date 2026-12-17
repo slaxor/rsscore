@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! The box that asks before closing a modified score: Discard closes,
 //! Cancel keeps the window, Save saves (through the file picker when the
 //! score has no name yet) and closes once the drawing is saved.

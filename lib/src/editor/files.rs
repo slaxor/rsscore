@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Files: opening and saving LilyPond files through wimp's file picker,
 //! and choosing where an engraved PDF goes.
 

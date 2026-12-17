@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! The music font: SMuFL code points of the glyphs stich draws, line
 //! thicknesses from Bravura's engraving defaults, and the glyph outlines.
 //! The font is a subset of Bravura (SIL Open Font License), renamed as

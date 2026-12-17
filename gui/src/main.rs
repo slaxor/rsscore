@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! stich: windows for scores, one [`Editor`] each.
 #![cfg_attr(windows, windows_subsystem = "windows")]
 

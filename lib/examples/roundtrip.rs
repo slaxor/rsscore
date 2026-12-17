@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Reads LilyPond files and writes them back as stich does, to stdout.
 //! `cargo run -p stich --example roundtrip -- file.ly...`
 

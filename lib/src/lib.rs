@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! stich: music notation with the RISC OS look, written in LilyPond.
 
 pub mod config;

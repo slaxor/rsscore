@@ -8,7 +8,7 @@ wimp = { git = "https://git.int.m11s.de/slaxor/wimp" }
 [workspace.package]
 version = "0.2.2"
 edition = "2024"
-license = "own"
+license = "GPL-3.0-only"
 authors = ["Sascha Teske"]
 homepage = "https://git.int.m11s.de/slaxor/stich"
 

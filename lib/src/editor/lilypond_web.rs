@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! No LilyPond in the browser: engraving and printing say so. Save
 //! downloads the `.ly` file, which LilyPond engraves elsewhere.
 

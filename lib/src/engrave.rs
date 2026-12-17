@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Engraving for the screen: the score laid out in systems that fill a
 //! given width, as marks (music font glyphs, lines, ties and text) in
 //! staff spaces, y down from the top left. LilyPond does the engraving
