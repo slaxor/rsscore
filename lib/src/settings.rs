@@ -10,7 +10,7 @@
 use std::io;
 use std::path::PathBuf;
 
-/// The commands stich runs, and the file they are kept in.
+/// The commands rsscore runs, and the file they are kept in.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Settings {
     pub path: Option<PathBuf>,
@@ -52,7 +52,7 @@ impl Settings {
 
     pub fn to_text(&self) -> String {
         format!(
-            "| stich settings\nlilypond {}\nprint {}\n",
+            "| rsscore settings\nlilypond {}\nprint {}\n",
             self.lilypond, self.print
         )
     }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
-//! LilyPond files, stich's own format: writing a score, and reading the
-//! part of LilyPond stich understands. Notes are written with absolute
+//! LilyPond files, rsscore's own format: writing a score, and reading the
+//! part of LilyPond rsscore understands. Notes are written with absolute
 //! pitches, every duration spelled out and a bar check at every bar, so
 //! the file stays easy to read and to edit by hand; reading also takes
 //! `\relative`, carried durations, variables and multi-bar rests.

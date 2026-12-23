@@ -26,7 +26,7 @@ pub fn text(config: &Config) -> String {
         let calls = wimp::command::render(calls);
         writeln!(out, "  {:<10} {calls}", stroke.to_string()).expect("writing to a String");
     }
-    out.push_str("\nCommands (keys and menus files in ~/.config/stich):\n");
+    out.push_str("\nCommands (keys and menus files in ~/.config/rsscore):\n");
     for c in COMMANDS {
         writeln!(out, "  {:<12} {}", c.name, c.help).expect("writing to a String");
     }

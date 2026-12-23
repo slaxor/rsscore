@@ -25,11 +25,11 @@ const fn cmd(name: &'static str, help: &'static str, run: Handler) -> Command {
     Command { name, help, run }
 }
 
-/// Every command stich knows.
+/// Every command rsscore knows.
 pub static COMMANDS: &[Command] = &[
     cmd(
         "INFO",
-        "Which stich this is: version, authors, license",
+        "Which rsscore this is: version, authors, license",
         |ed, _| {
             ed.info.open(&ed.config.about);
             Action::Redraw

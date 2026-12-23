@@ -157,7 +157,7 @@ mod tests {
     }
 
     fn temp(name: &str) -> PathBuf {
-        std::env::temp_dir().join(format!("stich-{}-{name}", std::process::id()))
+        std::env::temp_dir().join(format!("rsscore-{}-{name}", std::process::id()))
     }
 
     /// A program in the temporary directory: `body` in a shell.

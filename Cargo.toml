@@ -10,7 +10,7 @@ version = "0.2.5"
 edition = "2024"
 license = "GPL-3.0-only"
 authors = ["Sascha Teske"]
-homepage = "https://git.int.m11s.de/slaxor/stich"
+homepage = "https://git.int.m11s.de/slaxor/rsscore"
 
 [profile.release]
 lto = true

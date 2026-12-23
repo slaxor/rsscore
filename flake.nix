@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 {
-  description = "stich";
+  description = "rsscore";
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
     rust-overlay.url = "github:oxalica/rust-overlay";
@@ -55,7 +55,7 @@
     in
     {
       packages.x86_64-linux.default = pkgs.rustPlatform.buildRustPackage {
-        pname = "stich";
+        pname = "rsscore";
         version = cargoToml.workspace.package.version;
         src = ./.;
         env = wimp.lib.buildEnv self ./Cargo.lock cargoToml.workspace.package.version;
@@ -64,11 +64,11 @@
           outputHashes = builtins.fromJSON (builtins.readFile ./outputHashes.json);
         };
         postFixup = ''
-          patchelf --add-rpath ${runtimePath} $out/bin/stich
+          patchelf --add-rpath ${runtimePath} $out/bin/rsscore
         '';
         postInstall = ''
-          install -Dm644 packaging/stich.desktop -t "$out/share/applications"
-          install -Dm644 packaging/icon.svg "$out/share/icons/hicolor/scalable/apps/stich.svg"
+          install -Dm644 packaging/rsscore.desktop -t "$out/share/applications"
+          install -Dm644 packaging/icon.svg "$out/share/icons/hicolor/scalable/apps/rsscore.svg"
         '';
       };
       devShells.x86_64-linux = {

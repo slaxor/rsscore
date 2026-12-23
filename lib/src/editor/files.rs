@@ -105,7 +105,7 @@ mod tests {
 
     #[test]
     fn save_and_open_through_the_picker() {
-        let path = std::env::temp_dir().join(format!("stich-pick-{}.ly", std::process::id()));
+        let path = std::env::temp_dir().join(format!("rsscore-pick-{}.ly", std::process::id()));
         let mut ed = test_editor();
         typed(&mut ed, "ceg");
         run_str(&mut ed, "QUICKSAVE");

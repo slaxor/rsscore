@@ -1,14 +1,14 @@
-# Installing stich
+# Installing rsscore
 
-Every release on <https://git.int.m11s.de/slaxor/stich/releases> carries:
+Every release on <https://git.int.m11s.de/slaxor/rsscore/releases> carries:
 
 | System | File | Install with |
 | --- | --- | --- |
-| Debian, Ubuntu | `stich_<version>_amd64.deb` (or `arm64`) | `sudo apt install ./stich_<version>_amd64.deb` |
-| Fedora, openSUSE | `stich-<version>-1.x86_64.rpm` (or `aarch64`) | `sudo dnf install ./stich-<version>-1.x86_64.rpm` |
-| Arch | `stich-<version>-1-x86_64.pkg.tar.zst` (or `aarch64`) | `sudo pacman -U ./stich-<version>-1-x86_64.pkg.tar.zst` |
-| Windows | `stich-<version>-windows-x64-setup.exe` | run it |
-| anything else | `stich-v<version>-<target>.tar.gz` / `.zip` | unpack, run `stich` |
+| Debian, Ubuntu | `rsscore_<version>_amd64.deb` (or `arm64`) | `sudo apt install ./rsscore_<version>_amd64.deb` |
+| Fedora, openSUSE | `rsscore-<version>-1.x86_64.rpm` (or `aarch64`) | `sudo dnf install ./rsscore-<version>-1.x86_64.rpm` |
+| Arch | `rsscore-<version>-1-x86_64.pkg.tar.zst` (or `aarch64`) | `sudo pacman -U ./rsscore-<version>-1-x86_64.pkg.tar.zst` |
+| Windows | `rsscore-<version>-windows-x64-setup.exe` | run it |
+| anything else | `rsscore-v<version>-<target>.tar.gz` / `.zip` | unpack, run `rsscore` |
 
 `SHA256SUMS` lists the checksums: `sha256sum --check --ignore-missing SHA256SUMS`.
 
@@ -19,7 +19,7 @@ There is no ready-made macOS build. With Rust installed
 (<https://rustup.rs>):
 
 ```sh
-cargo install --locked --git https://git.int.m11s.de/slaxor/stich stich-gui
+cargo install --locked --git https://git.int.m11s.de/slaxor/rsscore rsscore-gui
 ```
 
 ## Nix
@@ -27,31 +27,31 @@ cargo install --locked --git https://git.int.m11s.de/slaxor/stich stich-gui
 Run it without installing:
 
 ```sh
-nix run git+https://git.int.m11s.de/slaxor/stich
+nix run git+https://git.int.m11s.de/slaxor/rsscore
 ```
 
 Install it into your profile:
 
 ```sh
-nix profile install git+https://git.int.m11s.de/slaxor/stich
+nix profile install git+https://git.int.m11s.de/slaxor/rsscore
 ```
 
 Or take it into a NixOS or Home Manager flake:
 
 ```nix
 {
-  inputs.stich.url = "git+https://git.int.m11s.de/slaxor/stich";
+  inputs.rsscore.url = "git+https://git.int.m11s.de/slaxor/rsscore";
 
   # NixOS
-  environment.systemPackages = [ inputs.stich.packages.x86_64-linux.default ];
+  environment.systemPackages = [ inputs.rsscore.packages.x86_64-linux.default ];
   # Home Manager
-  home.packages = [ inputs.stich.packages.x86_64-linux.default ];
+  home.packages = [ inputs.rsscore.packages.x86_64-linux.default ];
 }
 ```
 
 ## LilyPond
 
-stich writes LilyPond on its own; printing and PDF need `lilypond` on
+rsscore writes LilyPond on its own; printing and PDF need `lilypond` on
 the PATH. The deb and rpm packages recommend it, which `apt` and `dnf`
 install along by default; the Arch package lists it as optional
 dependency (`sudo pacman -S lilypond`). On macOS and Windows install it
@@ -59,7 +59,7 @@ from <https://lilypond.org/download.html>, on Nix add `pkgs.lilypond`.
 
 ## In the browser
 
-<https://riscos.m11s.de/stich> runs the version of the latest
+<https://desk.m11s.de/rsscore> runs the version of the latest
 release. Its files stay in the browser (local storage, a few MB) under
 `/home`:
 

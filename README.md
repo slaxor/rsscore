@@ -1,19 +1,18 @@
-# stich
+# rsscore
 
-Music notation with the look of RISC OS, in the spirit of the notation
-programs of the Archimedes days, on the [wimp](https://git.int.m11s.de/slaxor/wimp)
-toolkit shared with zap and drawplus. The name comes from *Notenstich*,
-German for music engraving.
+Music notation in a small, keyboard-driven editor, on the
+[wimp](https://git.int.m11s.de/slaxor/wimp) toolkit shared with rstext
+and rsdraw.
 
-stich's own file format is [LilyPond](https://lilypond.org): a score is
+rsscore's own file format is [LilyPond](https://lilypond.org): a score is
 saved as a plain `.ly` file that LilyPond engraves for print and that
-stays readable and editable in any text editor. stich engraves the music
+stays readable and editable in any text editor. rsscore engraves the music
 on screen itself for editing; printing and PDF go through LilyPond.
 
 ## Use
 
 ```sh
-stich [file.ly...]
+rsscore [file.ly...]
 ```
 
 Typing music, as on Sibelius' keypad:
@@ -35,15 +34,15 @@ Typing music, as on Sibelius' keypad:
 Select puts the caret, Menu opens the window menu: clefs, key and time
 signatures, staves (add, delete, name, piano brace), title and composer,
 values and accidentals, zoom, saving, PDF export and printing. Keys and
-menus can be changed in `~/.config/stich/keys` and `menus` (Zap syntax,
-bundled ones in `lib/assets/`); `stich --help` lists every command.
+menus can be changed in `~/.config/rsscore/keys` and `menus` (wimp's syntax,
+bundled ones in `lib/assets/`); `rsscore --help` lists every command.
 
 Bar lines follow the time signatures and need no typing. Notes starting
 at the same time line up across staves.
 
 ## LilyPond
 
-stich writes absolute pitches, every duration and a bar check at every
+rsscore writes absolute pitches, every duration and a bar check at every
 bar:
 
 ```lilypond
@@ -64,7 +63,7 @@ opening and saving. `\layout`, `\midi` and `\paper` blocks are not kept.
 
 Menu → Save → Export PDF and Menu → Misc → Print (Ctrl-P) run LilyPond on
 the score as shown; printing hands the PDF to the print command. Both
-commands are set in `~/.config/stich/settings`:
+commands are set in `~/.config/rsscore/settings`:
 
 ```
 lilypond lilypond

@@ -139,7 +139,7 @@ mod tests {
 
     #[test]
     fn saves_and_opens_lilypond() {
-        let path = std::env::temp_dir().join(format!("stich-doc-{}.ly", std::process::id()));
+        let path = std::env::temp_dir().join(format!("rsscore-doc-{}.ly", std::process::id()));
         let mut doc = Document {
             path: Some(path.clone()),
             ..Document::default()

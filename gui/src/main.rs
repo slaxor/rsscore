@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-only
-//! stich: windows for scores, one [`Editor`] each.
+//! rsscore: windows for scores, one [`Editor`] each.
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 use std::error::Error;
 use std::path::PathBuf;
 use std::rc::Rc;
 
-use stich::config::{self, Config};
-use stich::editor::Editor;
-use stich::settings::Settings;
+use rsscore::config::{self, Config};
+use rsscore::editor::Editor;
+use rsscore::settings::Settings;
 use wimp::crash::{self, Destination};
 use wimp::frontend;
 
-const APP: &str = "stich";
+const APP: &str = "rsscore";
 /// Where crash reports go: release builds get it from the CI (variables
 /// CRASH_REPORTS_ENDPOINT, _BUCKET, _KEY_ID, secret _SECRET); others
 /// keep reports on disk.

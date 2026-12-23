@@ -1,4 +1,4 @@
-"""Makes lib/assets/stich-music.otf: the glyphs stich draws, taken from
+"""Makes lib/assets/stich-music.otf: the glyphs rsscore draws, taken from
 Bravura (SIL Open Font License 1.1). Bravura is a Reserved Font Name, so
 the subset is renamed.
 

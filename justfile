@@ -19,28 +19,28 @@ fix:
     cargo fmt --all
 
 run *args:
-    cargo run -p stich-gui -- {{ args }}
+    cargo run -p rsscore-gui -- {{ args }}
 
-# Engrave a LilyPond file as stich shows it, into a PPM image.
+# Engrave a LilyPond file as rsscore shows it, into a PPM image.
 engrave in out="out.ppm" width="1000":
-    cargo run --release -p stich --example engrave -- {{ in }} {{ out }} {{ width }}
+    cargo run --release -p rsscore --example engrave -- {{ in }} {{ out }} {{ width }}
 
-# Read LilyPond files and print them as stich writes them.
+# Read LilyPond files and print them as rsscore writes them.
 roundtrip +files:
-    cargo run -p stich --example roundtrip -- {{ files }}
+    cargo run -p rsscore --example roundtrip -- {{ files }}
 
 # Remake the music font from Bravura (needs fontTools).
 font bravura:
-    python3 font/subset.py {{ bravura }} lib/assets/stich-music.otf
+    python3 font/subset.py {{ bravura }} lib/assets/rsscore-music.otf
 
-# Write every example as stich does and engrave it with LilyPond.
+# Write every example as rsscore does and engrave it with LilyPond.
 check-ly:
     #!/usr/bin/env bash
     set -euo pipefail
     out="$(mktemp -d)"
     for f in examples/*.ly; do
       name="$(basename "${f}" .ly)"
-      cargo run -q -p stich --example roundtrip -- "${f}" > "${out}/${name}.ly"
+      cargo run -q -p rsscore --example roundtrip -- "${f}" > "${out}/${name}.ly"
       lilypond --loglevel=WARNING -o "${out}/${name}" "${out}/${name}.ly"
     done
     echo "engraved into ${out}"
@@ -64,7 +64,7 @@ wimp:
 
 # Builds the browser version into target/web.
 web:
-    bash "$(just wimp-dir)/scripts/web.sh" stich-gui stich
+    bash "$(just wimp-dir)/scripts/web.sh" rsscore-gui rsscore
 
 # wimp's checkout, where the scripts are that wimp's applications share.
 [private]

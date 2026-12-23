@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=stich
+Name=rsscore
 GenericName=Music notation
-Comment=Music notation the RISC OS way, written in LilyPond
-Exec=stich %F
-Icon=stich
+Comment=Music notation, written in LilyPond
+Exec=rsscore %F
+Icon=rsscore
 Terminal=false
 Categories=AudioVideo;Audio;
 MimeType=text/x-lilypond;

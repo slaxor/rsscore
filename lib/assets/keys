@@ -1,6 +1,6 @@
-| stich default key bindings, Zap Keys file syntax:
+| rsscore default key bindings, wimp's Keys syntax:
 | [s][c]Key  COMMAND[:COMMAND...]   s = Shift, c = Ctrl
-| Override with ~/.config/stich/keys
+| Override with ~/.config/rsscore/keys
 | Typing: a-g notes, Shift a-g adds to the chord, 0 rest, 1-6 values
 | (32nd to whole), 7 natural, 8 sharp, 9 flat, . dot, ~ tie.
 

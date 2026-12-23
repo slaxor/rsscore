@@ -1,5 +1,5 @@
 [package]
-name = "stich"
+name = "rsscore"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

@@ -55,7 +55,7 @@ impl Config {
     pub fn from_sources(keys: &str, menus: &str) -> Result<Self, ConfigError> {
         Ok(Self {
             font: Font::spleen(),
-            about: wimp::about!("stich"),
+            about: wimp::about!("rsscore"),
             keys: Keymap::parse(keys).map_err(ConfigError::Keys)?,
             menus: MenuSet::parse(menus, &[]).map_err(ConfigError::Menus)?,
             glyphs: Glyphs::load(),

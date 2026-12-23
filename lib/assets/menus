@@ -1,8 +1,8 @@
-| stich default menus, in the syntax of Zap's Menus source files.
-| Only commands stich implements appear here; a test keeps it that way.
-| Override with ~/.config/stich/menus
+| rsscore default menus, in wimp's Menus syntax.
+| Only commands rsscore implements appear here; a test keeps it that way.
+| Override with ~/.config/rsscore/menus
 
-.Stich.Window "Stich"
+.Score.Window "rsscore"
 	"Misc"		> .Misc
 	"Save"		SAVE > .Save
 	"Score"		> .Score

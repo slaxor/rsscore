@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
-//! Engraves a LilyPond file as stich shows it, into a PPM image.
-//! `cargo run -p stich --example engrave -- in.ly out.ppm [pixels]`
+//! Engraves a LilyPond file as rsscore shows it, into a PPM image.
+//! `cargo run -p rsscore --example engrave -- in.ly out.ppm [pixels]`
 
 use std::error::Error;
 
-use stich::engrave;
-use stich::glyph::Glyphs;
-use stich::render::{self, View};
+use rsscore::engrave;
+use rsscore::glyph::Glyphs;
+use rsscore::render::{self, View};
 
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -14,7 +14,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         return Err("usage: engrave in.ly out.ppm [pixels]".into());
     };
     let width: u32 = rest.first().map_or(Ok(1000), |w| w.parse())?;
-    let score = stich::lily::read(&std::fs::read_to_string(input)?)?;
+    let score = rsscore::lily::read(&std::fs::read_to_string(input)?)?;
     let k = 8.0;
     let layout = engrave::layout(&score, f64::from(width) / k);
     let height = (layout.height * k).ceil() as u32;

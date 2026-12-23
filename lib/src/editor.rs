@@ -39,7 +39,7 @@ pub use commands::COMMANDS;
 use prompt::Prompt;
 use wimp::dialog::Dialog;
 
-const WINDOW_MENU: &str = "Stich.Window";
+const WINDOW_MENU: &str = "Score.Window";
 /// Pixels per staff space unless zoomed.
 const DEFAULT_ZOOM: f64 = 8.0;
 const ARROW_PX: i32 = 32;
@@ -682,7 +682,7 @@ mod tests {
             ("shorter", theirs("c"), true, true, false),
             ("garbage", b"-\n\\nonsense {".to_vec(), false, false, true),
         ];
-        let mine = std::env::temp_dir().join(format!("stich-absorb-{}.ly", std::process::id()));
+        let mine = std::env::temp_dir().join(format!("rsscore-absorb-{}.ly", std::process::id()));
         for (label, snapshot, absorbs, modifies, keeps_caret) in cases {
             let mut ed = test_editor();
             ed.doc.path = Some(mine.clone());
@@ -705,7 +705,7 @@ mod tests {
 
     #[test]
     fn scores_handed_over_take_untouched_windows() {
-        let path = std::env::temp_dir().join(format!("stich-handed-{}.ly", std::process::id()));
+        let path = std::env::temp_dir().join(format!("rsscore-handed-{}.ly", std::process::id()));
         std::fs::write(&path, "{ c'4 }").expect("temp file");
         for touched in [false, true] {
             let mut ed = test_editor();
