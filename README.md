@@ -71,21 +71,10 @@ lilypond lilypond
 print lp -o print-scaling=none
 ```
 
-In the browser they run too, on your own computer, once `wimp-agent`
-runs there (see wimp's README); the score goes nowhere else. In
-`~/.config/wimp/agent`:
-
-```ini
-[lilypond]
-run = sandboxed
-
-[print]
-run = direct
-command = lp -o print-scaling=none
-call = {file}
-```
-
-Keep LilyPond sandboxed: a score can contain code, and LilyPond runs it.
+In the browser they run too, on your own computer: install `wimp-agent`
+from the desktop page; it asks before it runs LilyPond and before it
+prints for the first time. The score goes nowhere else. LilyPond is
+sandboxed there, as a score can contain code and LilyPond runs it.
 
 ## Not yet
 
