@@ -23,9 +23,9 @@ use wimp::canvas::{Canvas, Rect};
 use wimp::filepicker::FilePicker;
 use wimp::furniture::{self, Extent, Furniture, Layout as Furn, Part};
 use wimp::input::{Button, Input};
-use wimp::keymap::{Key, Stroke};
+use wimp::keymap::Stroke;
 use wimp::palette::{BLACK, DARK_BLUE, GREY1, GREY4};
-use wimp::popups::{MenuContext, MenuEvent, Popups};
+use wimp::popups::MenuContext;
 use wimp::snapshot;
 
 use crate::config::Config;
@@ -78,7 +78,8 @@ pub struct Editor {
     /// A drag of the scroll bar's slider and where it was grabbed.
     slider: Option<i32>,
     engraved: RefCell<Option<Engraved>>,
-    popups: Popups,
+    /// What the menu entry under the pointer does.
+    menu_help: Option<String>,
     prompt: Option<Prompt>,
     closing: Option<Dialog<Closing>>,
     info: InfoBox,
@@ -139,7 +140,7 @@ impl Editor {
             scroll: 0.0,
             slider: None,
             engraved: RefCell::new(None),
-            popups: Popups::default(),
+            menu_help: None,
             prompt: None,
             closing: None,
             info: InfoBox::default(),
@@ -206,7 +207,7 @@ impl Editor {
                 self.slider = None;
                 Action::None
             }
-            Input::Motion { x, y } => self.motion(x, y),
+            Input::Motion { y, .. } => self.motion(y),
             Input::Wheel(lines) => self.scroll_px(-lines * WHEEL_PX),
             Input::Key(stroke) => {
                 self.message = None;
@@ -220,9 +221,6 @@ impl Editor {
     }
 
     fn press(&mut self, x: i32, y: i32, button: Button) -> Action {
-        if self.popups.is_open() {
-            return self.with_menus(|popups, ctx| popups.press(x, y, button, ctx));
-        }
         if let Some(field) = self.prompt_field()
             && button != Button::Menu
         {
@@ -232,7 +230,7 @@ impl Editor {
             self.prompt = None;
         }
         if button == Button::Menu {
-            return self.with_menus(|popups, ctx| popups.open(WINDOW_MENU, x, y, ctx));
+            return Action::Menu(WINDOW_MENU.into());
         }
         if self.score_rect().contains(x, y) {
             return self.click(x, y);
@@ -265,10 +263,7 @@ impl Editor {
         Action::Redraw
     }
 
-    fn motion(&mut self, x: i32, y: i32) -> Action {
-        if self.popups.is_open() {
-            return self.with_menus(|popups, ctx| popups.motion(x, y, ctx));
-        }
+    fn motion(&mut self, y: i32) -> Action {
         let Some(grab) = self.slider else {
             return Action::None;
         };
@@ -279,10 +274,6 @@ impl Editor {
     }
 
     fn key(&mut self, stroke: Stroke) -> Action {
-        if self.popups.is_open() && stroke == Stroke::plain(Key::Escape) {
-            self.popups.close();
-            return Action::Redraw;
-        }
         if self.prompt.is_some() {
             return self.prompt_key(stroke);
         }
@@ -300,35 +291,6 @@ impl Editor {
         let action = self.typed(c);
         self.show_caret();
         action
-    }
-
-    /// Runs the popups with a menu context, then acts on what they report.
-    fn with_menus(&mut self, act: impl FnOnce(&mut Popups, &MenuContext) -> MenuEvent) -> Action {
-        let mut popups = std::mem::take(&mut self.popups);
-        let config = Rc::clone(&self.config);
-        let event = act(&mut popups, &self.menu_context(&config));
-        let action = match event {
-            MenuEvent::None => Action::None,
-            MenuEvent::Redraw => Action::Redraw,
-            MenuEvent::Run { calls, keep_open } => {
-                let action = Action::Redraw.and(self.run(&calls));
-                if keep_open {
-                    popups.refresh(&self.menu_context(&config));
-                }
-                action
-            }
-        };
-        self.popups = popups;
-        action
-    }
-
-    fn menu_context<'a>(&'a self, config: &'a Config) -> MenuContext<'a> {
-        MenuContext {
-            menus: &config.menus,
-            host: self,
-            font: &config.font,
-            bounds: Rect::new(0, 0, self.furniture.w, self.furniture.h),
-        }
     }
 
     fn say(&mut self, msg: impl Into<String>) -> Action {
@@ -453,7 +415,6 @@ impl Editor {
                 },
             },
         );
-        self.popups.draw(canvas, &config.font);
         self.draw_picker(canvas);
         self.draw_closing(canvas);
         let bounds = Rect::new(0, 0, self.furniture.w, self.furniture.h);
@@ -527,8 +488,8 @@ impl Editor {
             return;
         }
         let text = self
-            .popups
-            .hover_help(&self.menu_context(&config))
+            .menu_help
+            .clone()
             .or_else(|| self.message.clone())
             .unwrap_or_else(|| self.hint());
         font.draw_str(canvas, x, y, &text, BLACK);
@@ -589,6 +550,24 @@ impl wimp::app::View for Editor {
 
     fn report(&mut self, message: String) {
         Editor::report(self, message);
+    }
+
+    fn menus(&self) -> Option<MenuContext<'_>> {
+        Some(MenuContext {
+            menus: &self.config.menus,
+            host: self,
+            font: &self.config.font,
+            bounds: Rect::new(0, 0, self.furniture.w, self.furniture.h),
+        })
+    }
+
+    fn menu_chosen(&mut self, calls: &[wimp::command::Call]) -> Action {
+        self.run(calls)
+    }
+
+    fn menu_help(&mut self, help: Option<String>) -> Action {
+        self.menu_help = help;
+        Action::Redraw
     }
 
     fn new_window(&mut self) -> Option<Editor> {

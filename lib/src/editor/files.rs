@@ -35,7 +35,6 @@ impl Editor {
                 FilePicker::save(Some(&path.with_extension("pdf")))
             }
         };
-        self.popups.close();
         self.prompt = None;
         self.picker = Some((picker, purpose));
         Action::Redraw

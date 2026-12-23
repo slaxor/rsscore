@@ -30,7 +30,6 @@ pub static COMMANDS: &[Command] = &[
         "INFO",
         "Which stich this is: version, authors, license",
         |ed, _| {
-            ed.popups.close();
             ed.info.open(&ed.config.about);
             Action::Redraw
         },
