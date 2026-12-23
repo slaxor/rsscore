@@ -1360,6 +1360,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "rsscore"
+version = "0.2.5"
+dependencies = [
+ "tiny-skia",
+ "ttf-parser",
+ "wimp",
+]
+
+[[package]]
+name = "rsscore-gui"
+version = "0.2.5"
+dependencies = [
+ "rsscore",
+ "wimp",
+ "winit",
+]
+
+[[package]]
 name = "rustc_version"
 version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1589,24 +1607,6 @@ dependencies = [
  "web-sys",
  "windows-sys 0.61.2",
  "x11rb",
-]
-
-[[package]]
-name = "stich"
-version = "0.2.5"
-dependencies = [
- "tiny-skia",
- "ttf-parser",
- "wimp",
-]
-
-[[package]]
-name = "stich-gui"
-version = "0.2.5"
-dependencies = [
- "stich",
- "wimp",
- "winit",
 ]
 
 [[package]]
@@ -2069,7 +2069,7 @@ dependencies = [
 [[package]]
 name = "wimp"
 version = "0.2.10"
-source = "git+https://git.int.m11s.de/slaxor/wimp#067c5536e455d2f77ca918020c633dc66e758fab"
+source = "git+https://git.int.m11s.de/slaxor/wimp#2c615888566b61db0766dc1429c533cfaa4a23dc"
 dependencies = [
  "aes-gcm",
  "arboard",
