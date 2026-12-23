@@ -8,6 +8,7 @@ use wimp::canvas::{Canvas, Rect};
 use wimp::filepicker::{FilePicker, PickEvent};
 use wimp::input::Input;
 
+use super::lilypond::Then;
 use super::{Action, Editor};
 
 /// What the chosen file is for.
@@ -70,10 +71,7 @@ impl Editor {
                 self.doc.path = Some(path);
                 self.save_and_close()
             }
-            Purpose::ExportPdf => match self.engrave(&path) {
-                Ok(()) => self.say(format!("Engraved {}", path.display())),
-                Err(e) => self.say(e),
-            },
+            Purpose::ExportPdf => self.engrave(Then::Keep(path)),
         }
     }
 

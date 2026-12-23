@@ -8,7 +8,6 @@ mod commands;
 mod entry;
 mod files;
 mod help;
-#[cfg_attr(target_arch = "wasm32", path = "editor/lilypond_web.rs")]
 mod lilypond;
 mod prompt;
 
@@ -84,6 +83,8 @@ pub struct Editor {
     closing: Option<Dialog<Closing>>,
     info: InfoBox,
     picker: Option<(FilePicker, files::Purpose)>,
+    /// LilyPond or the print command at work.
+    job: Option<lilypond::Job>,
     message: Option<String>,
     focused: bool,
 }
@@ -145,6 +146,7 @@ impl Editor {
             closing: None,
             info: InfoBox::default(),
             picker: None,
+            job: None,
             message: None,
             focused: true,
         }
@@ -568,6 +570,11 @@ impl wimp::app::View for Editor {
     fn menu_help(&mut self, help: Option<String>) -> Action {
         self.menu_help = help;
         Action::Redraw
+    }
+
+    /// LilyPond or the print command got further.
+    fn woken(&mut self) -> Action {
+        self.follow_job()
     }
 
     fn new_window(&mut self) -> Option<Editor> {

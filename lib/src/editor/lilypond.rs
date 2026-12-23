@@ -1,100 +1,220 @@
 // SPDX-License-Identifier: GPL-3.0-only
-//! Engraving with LilyPond, for PDF files and printing. LilyPond runs on
-//! a copy of the score in a temporary file, so what is printed is what
-//! is shown, saved or not.
+//! Engraving with LilyPond, for PDF files and printing. LilyPond works
+//! on a copy of the score in the background, so what is printed is what
+//! was shown when it started, saved or not.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
+
+use wimp::program::{Event, Program, Running};
+use wimp::store;
 
 use super::{Action, Editor};
 use crate::lily;
 
+/// The programs, by their names in wimp-agent's configuration.
+const LILYPOND: &str = "lilypond";
+const PRINT: &str = "print";
+const SCORE: &str = "score.ly";
+const PDF: &str = "score.pdf";
+
+/// A program at work for the window.
+pub(super) struct Job {
+    name: &'static str,
+    running: Running,
+    then: Then,
+    pdf: Vec<u8>,
+    errors: Vec<u8>,
+}
+
+/// What to do when the program is done.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) enum Then {
+    /// Keep LilyPond's PDF as this file.
+    Keep(PathBuf),
+    /// Hand it to the print command.
+    Print,
+    /// Say that it is printed.
+    Printed,
+}
+
 impl Editor {
-    /// Has LilyPond engrave the score into the PDF file `pdf`.
-    pub(super) fn engrave(&self, pdf: &Path) -> Result<(), String> {
-        let source = temp_path("ly");
-        std::fs::write(&source, lily::write(&self.doc.score))
-            .map_err(|e| format!("{}: {e}", source.display()))?;
-        let lilypond = self.config.settings.borrow().lilypond.clone();
-        let result = run(
-            &lilypond,
-            &[&format!("--output={}", pdf.with_extension("").display())],
-            &source,
-        );
-        if let Err(e) = std::fs::remove_file(&source) {
-            eprintln!("stich: {}: {e}", source.display());
+    /// Has LilyPond engrave the score.
+    pub(super) fn engrave(&mut self, then: Then) -> Action {
+        if self.job.is_some() {
+            return self.say("LilyPond is still at work");
         }
-        result
+        let command = words(&self.config.settings.borrow().lilypond);
+        let lilypond = Program::new(LILYPOND)
+            .command(command)
+            .args(["--output=score", SCORE])
+            .input(SCORE, lily::write(&self.doc.score))
+            .output(PDF);
+        self.work(LILYPOND, lilypond, then, "Engraving...")
     }
 
-    /// Engraves the score and hands the PDF to the print command.
-    pub(super) fn print(&mut self) -> Action {
-        let pdf = temp_path("pdf");
-        let printed = self.engrave(&pdf).and_then(|()| {
-            let print = self.config.settings.borrow().print.clone();
-            run(&print, &[], &pdf)
-        });
-        if pdf.exists()
-            && let Err(e) = std::fs::remove_file(&pdf)
-        {
-            eprintln!("stich: {}: {e}", pdf.display());
+    fn print(&mut self, pdf: Vec<u8>) -> Action {
+        let command = words(&self.config.settings.borrow().print);
+        let print = Program::new(PRINT)
+            .command(command)
+            .args([PDF])
+            .input(PDF, pdf);
+        self.work(PRINT, print, Then::Printed, "Printing...")
+    }
+
+    fn work(&mut self, name: &'static str, program: Program, then: Then, doing: &str) -> Action {
+        match program.start() {
+            Ok(running) => {
+                self.job = Some(Job {
+                    name,
+                    running,
+                    then,
+                    pdf: Vec::new(),
+                    errors: Vec::new(),
+                });
+                self.say(doing)
+            }
+            Err(e) => self.say(e.to_string()),
         }
-        match printed {
-            Ok(()) => self.say("Printed"),
-            Err(e) => self.say(e),
+    }
+
+    /// Takes in what the program did since the last time.
+    pub(super) fn follow_job(&mut self) -> Action {
+        let Some(mut job) = self.job.take() else {
+            return Action::None;
+        };
+        for event in job.running.events() {
+            match event {
+                Event::Out(_) => {}
+                Event::Err(bytes) => job.errors.extend(bytes),
+                Event::Output(file) => job.pdf = file.bytes,
+                Event::Ended(Ok(())) => return self.finish(job.then, job.pdf),
+                Event::Ended(Err(e)) => {
+                    return self.say(format!("{}: {}", job.name, last_line(&job.errors, &e)));
+                }
+            }
+        }
+        self.job = Some(job);
+        Action::None
+    }
+
+    fn finish(&mut self, then: Then, pdf: Vec<u8>) -> Action {
+        match then {
+            Then::Print => self.print(pdf),
+            Then::Printed => self.say("Printed"),
+            Then::Keep(path) => match keep(&path, &pdf) {
+                Ok(()) => self.say(format!("Engraved {}", path.display())),
+                Err(e) => self.say(format!("{}: {e}", path.display())),
+            },
         }
     }
 }
 
-/// A file for this process in the temporary directory.
-fn temp_path(extension: &str) -> PathBuf {
-    std::env::temp_dir().join(format!("stich-{}.{extension}", std::process::id()))
+/// Writes the PDF; in the browser it is downloaded as well.
+fn keep(path: &Path, pdf: &[u8]) -> std::io::Result<()> {
+    store::write(path, pdf)?;
+    store::download(path)
 }
 
-/// Runs `command` (words split at spaces) with `args` and `file`; on
-/// failure the last line it wrote to stderr.
-fn run(command: &str, args: &[&str], file: &Path) -> Result<(), String> {
-    let mut words = command.split_whitespace();
-    let program = words.next().ok_or("No command in the settings")?;
-    let out = Command::new(program)
-        .args(words)
-        .args(args)
-        .arg(file)
-        .output()
-        .map_err(|e| format!("{program}: {e}"))?;
-    if out.status.success() {
-        return Ok(());
-    }
-    let err = String::from_utf8_lossy(&out.stderr);
-    let last = err
-        .lines()
-        .rev()
-        .find(|l| !l.trim().is_empty())
-        .unwrap_or("failed");
-    Err(format!("{program}: {last}"))
+/// A command from the settings, split at spaces.
+fn words(command: &str) -> Vec<String> {
+    command.split_whitespace().map(Into::into).collect()
+}
+
+/// The last line a program wrote to say what is wrong, else `otherwise`.
+fn last_line(errors: &[u8], otherwise: &str) -> String {
+    let errors = String::from_utf8_lossy(errors);
+    let last = errors.lines().rev().find(|l| !l.trim().is_empty());
+    last.unwrap_or(otherwise).to_owned()
 }
 
 #[cfg(all(test, unix))]
 mod tests {
-    use super::super::test_editor;
+    use std::time::{Duration, Instant};
+
+    use super::super::{test_editor, typed};
     use super::*;
 
+    /// An editor with some notes and these commands in its settings.
+    fn editor(lilypond: &str, print: &str) -> Editor {
+        let mut ed = test_editor();
+        typed(&mut ed, "ceg");
+        let mut settings = ed.config.settings.borrow_mut();
+        settings.lilypond = lilypond.into();
+        settings.print = print.into();
+        drop(settings);
+        ed
+    }
+
+    /// What the status line says once nothing is at work any more.
+    fn said(ed: &mut Editor) -> String {
+        let start = Instant::now();
+        while ed.job.is_some() {
+            assert!(start.elapsed() < Duration::from_secs(20), "still at work");
+            ed.follow_job();
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        ed.message.clone().unwrap_or_default()
+    }
+
+    fn temp(name: &str) -> PathBuf {
+        std::env::temp_dir().join(format!("stich-{}-{name}", std::process::id()))
+    }
+
+    /// A program in the temporary directory: `body` in a shell.
+    fn script(name: &str, body: &str) -> PathBuf {
+        use std::os::unix::fs::PermissionsExt;
+        let path = temp(name);
+        std::fs::write(&path, format!("#!/bin/sh\n{body}\n")).expect("written");
+        let mode = std::fs::Permissions::from_mode(0o755);
+        std::fs::set_permissions(&path, mode).expect("made a program");
+        path
+    }
+
     #[test]
-    fn engraving_failures_name_the_program() {
+    fn failures_name_the_program() {
         let cases = [
-            ("true", Ok(())),
-            ("stich-no-such-lilypond", Err("stich-no-such-lilypond: ")),
-            ("false", Err("false: failed")),
+            ("no-such-lilypond", "no-such-lilypond: No such file"),
+            ("false", "lilypond: exit status: 1"),
+            ("true", "lilypond: score.pdf: No such file"),
+            ("", "no command to run"),
         ];
-        for (command, want) in cases {
-            let ed = test_editor();
-            ed.config.settings.borrow_mut().lilypond = command.into();
-            let got = ed.engrave(&temp_path("test.pdf"));
-            match (got, want) {
-                (Ok(()), Ok(())) => {}
-                (Err(e), Err(start)) => assert!(e.starts_with(start), "{command}: {e}"),
-                (got, want) => panic!("{command}: {got:?}, wanted {want:?}"),
-            }
+        for (lilypond, want) in cases {
+            let mut ed = editor(lilypond, "true");
+            ed.engrave(Then::Print);
+            let said = said(&mut ed);
+            assert!(said.starts_with(want), "{lilypond:?}: {said}");
+        }
+    }
+
+    #[test]
+    fn the_score_becomes_a_file_or_goes_to_the_printer() {
+        let lilypond = script("lilypond", "sleep 0.05; cp score.ly score.pdf");
+        let paper = temp("paper");
+        let print = script("print", &format!("cp \"$1\" {}", paper.display()));
+        let pdf = temp("score.pdf");
+        let cases = [
+            (
+                Then::Keep(pdf.clone()),
+                &pdf,
+                format!("Engraved {}", pdf.display()),
+            ),
+            (Then::Print, &paper, "Printed".to_owned()),
+        ];
+        for (then, file, want) in cases {
+            let mut ed = editor(
+                &lilypond.display().to_string(),
+                &print.display().to_string(),
+            );
+            ed.engrave(then.clone());
+            assert_eq!(ed.message.as_deref(), Some("Engraving..."), "at once");
+            ed.engrave(then.clone());
+            assert_eq!(ed.message.as_deref(), Some("LilyPond is still at work"));
+            assert_eq!(said(&mut ed), want, "{then:?}");
+            let text = std::fs::read_to_string(file).expect("the score");
+            assert!(text.contains("c''4 e''4 g''4"), "{then:?}: {text}");
+        }
+        for file in [&lilypond, &print, &pdf, &paper] {
+            std::fs::remove_file(file).expect("cleanup");
         }
     }
 }

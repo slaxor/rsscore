@@ -14,7 +14,7 @@ use std::path::PathBuf;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Settings {
     pub path: Option<PathBuf>,
-    /// LilyPond, run as `lilypond -o <name> <file.ly>`.
+    /// LilyPond, run as `lilypond --output=score score.ly`.
     pub lilypond: String,
     /// The command PRINT hands LilyPond's PDF to.
     pub print: String,

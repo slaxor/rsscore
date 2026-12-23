@@ -71,6 +71,22 @@ lilypond lilypond
 print lp -o print-scaling=none
 ```
 
+In the browser they run too, on your own computer, once `wimp-agent`
+runs there (see wimp's README); the score goes nowhere else. In
+`~/.config/wimp/agent`:
+
+```ini
+[lilypond]
+run = sandboxed
+
+[print]
+run = direct
+command = lp -o print-scaling=none
+call = {file}
+```
+
+Keep LilyPond sandboxed: a score can contain code, and LilyPond runs it.
+
 ## Not yet
 
 Beams (notes have flags on screen; LilyPond beams them in print), slurs,

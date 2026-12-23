@@ -6,6 +6,7 @@ use wimp::command::Call;
 use wimp::popups::MenuHost;
 
 use super::files::Purpose;
+use super::lilypond::Then;
 use super::prompt::Ask;
 use super::{Action, Caret, Editor};
 use crate::lily;
@@ -63,7 +64,7 @@ pub static COMMANDS: &[Command] = &[
     cmd(
         "PRINT",
         "Engrave the score with LilyPond and print it",
-        |ed, _| ed.print(),
+        |ed, _| ed.engrave(Then::Print),
     ),
     cmd("UNDO", "Undo the last change", |ed, _| {
         let done = ed.doc.undo();
