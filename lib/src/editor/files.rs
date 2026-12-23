@@ -6,6 +6,7 @@ use std::path::PathBuf;
 
 use wimp::canvas::{Canvas, Rect};
 use wimp::filepicker::{FilePicker, PickEvent};
+use wimp::filetype::Kind;
 use wimp::input::Input;
 
 use super::lilypond::Then;
@@ -21,19 +22,22 @@ pub(super) enum Purpose {
     SaveAndClose,
 }
 
+/// Scores, which pickers list unless asked for all files.
+const SCORES: Kind = Kind::Extension("ly");
+
 impl Editor {
     /// Shows the picker for `purpose`, next to the score's file.
     pub(super) fn pick(&mut self, purpose: Purpose) -> Action {
         let current = self.doc.path.clone();
         let picker = match purpose {
-            Purpose::Open => FilePicker::open(current.as_deref()),
+            Purpose::Open => FilePicker::open(current.as_deref()).only(&[SCORES]),
             Purpose::Save | Purpose::SaveAndClose => {
                 let path = current.unwrap_or_else(|| PathBuf::from("Untitled.ly"));
-                FilePicker::save(Some(&path))
+                FilePicker::save(Some(&path)).only(&[SCORES])
             }
             Purpose::ExportPdf => {
                 let path = current.unwrap_or_else(|| PathBuf::from("Untitled.ly"));
-                FilePicker::save(Some(&path.with_extension("pdf")))
+                FilePicker::save(Some(&path.with_extension("pdf"))).only(&[Kind::Extension("pdf")])
             }
         };
         self.prompt = None;
