@@ -16,7 +16,7 @@ set -euo pipefail
 
 app=stich
 package=stich-gui
-description="Music notation the RISC OS way, written in LilyPond"
+description="Music notation, written in LilyPond"
 section=sound
 maintainer="slaxor <slaxor@users.noreply.github.com>"
 homepage="https://git.int.m11s.de/slaxor/stich"
