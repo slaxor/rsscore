@@ -11,6 +11,6 @@ name = "rsscore"
 path = "src/main.rs"
 
 [dependencies]
-rsscore = { version = "0.2.0", path = "../lib" }
+rsscore = { path = "../lib" }
 winit = { version = "0.30.13", default-features = false, features = ["wayland", "wayland-dlopen", "x11", "rwh_06"] }
 wimp = { workspace = true, features = ["winit"] }
