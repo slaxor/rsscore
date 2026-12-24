@@ -18,8 +18,8 @@ use std::rc::Rc;
 
 use tiny_skia::{Color, Pixmap};
 use wimp::about::InfoBox;
-use wimp::command::Call;
 use wimp::canvas::{Canvas, Rect};
+use wimp::command::Call;
 use wimp::filepicker::FilePicker;
 use wimp::furniture::{self, Extent, Furniture, Layout as Furn, Part};
 use wimp::input::{Button, Input};
@@ -553,24 +553,6 @@ impl wimp::app::View for Editor {
 
     fn report(&mut self, message: String) {
         Editor::report(self, message);
-    }
-
-    fn menus(&self) -> Option<MenuContext<'_>> {
-        Some(MenuContext {
-            menus: &self.config.menus,
-            host: self,
-            font: &self.config.font,
-            bounds: Rect::new(0, 0, self.furniture.w, self.furniture.h),
-        })
-    }
-
-    fn menu_chosen(&mut self, calls: &[wimp::command::Call]) -> Action {
-        self.run(calls)
-    }
-
-    fn menu_help(&mut self, help: Option<String>) -> Action {
-        self.menu_help = help;
-        Action::Redraw
     }
 
     /// LilyPond or the print command got further.
