@@ -1,7 +1,7 @@
 # rsscore
 
 Music notation in a small, keyboard-driven editor, on the
-[wimp](https://git.int.m11s.de/slaxor/wimp) toolkit shared with rstext
+[wimp](https://github.com/slaxor/wimp) toolkit shared with rstext
 and rsdraw.
 
 rsscore's own file format is [LilyPond](https://lilypond.org): a score is

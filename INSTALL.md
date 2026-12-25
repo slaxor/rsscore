@@ -1,6 +1,6 @@
 # Installing rsscore
 
-Every release on <https://git.int.m11s.de/slaxor/rsscore/releases> carries:
+Every release on <https://github.com/slaxor/rsscore/releases> carries:
 
 | System | File | Install with |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ There is no ready-made macOS build. With Rust installed
 (<https://rustup.rs>):
 
 ```sh
-cargo install --locked --git https://git.int.m11s.de/slaxor/rsscore rsscore-gui
+cargo install --locked --git https://github.com/slaxor/rsscore rsscore-gui
 ```
 
 ## Nix
@@ -27,20 +27,20 @@ cargo install --locked --git https://git.int.m11s.de/slaxor/rsscore rsscore-gui
 Run it without installing:
 
 ```sh
-nix run git+https://git.int.m11s.de/slaxor/rsscore
+nix run git+https://github.com/slaxor/rsscore
 ```
 
 Install it into your profile:
 
 ```sh
-nix profile install git+https://git.int.m11s.de/slaxor/rsscore
+nix profile install git+https://github.com/slaxor/rsscore
 ```
 
 Or take it into a NixOS or Home Manager flake:
 
 ```nix
 {
-  inputs.rsscore.url = "git+https://git.int.m11s.de/slaxor/rsscore";
+  inputs.rsscore.url = "git+https://github.com/slaxor/rsscore";
 
   # NixOS
   environment.systemPackages = [ inputs.rsscore.packages.x86_64-linux.default ];
